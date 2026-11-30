@@ -280,7 +280,7 @@ TSN.3.ca2
 TSN.4.ca2
 TSN.5.ca2
 HDNet.Movies.us2
-# MOM_AND_SPORTS playlist: Philadelphia PBS, Atlanta locals, Golf, Cinemax MoreMax
+# MOM_AND_SPORTS playlist: Philadelphia PBS, Atlanta locals, Golf
 WHYY-DT.us_locals1
 WSB-DT.us_locals1
 WAGA-DT.us_locals1
@@ -288,10 +288,4 @@ WXIA-DT.us_locals1
 WPCH-DT.us_locals1
 WUPA-DT.us_locals1
 Golf.Channel.HD.us2
-Golf.Channel.us2
-NBC.Golf.HD.us2
-MoreMax.us2
-MoreMax.HD.us2
-Cinemax.MoreMax.us2
-Cinemax.MoreMAX.us2
-MoreMAX.us2
+Cinemax.
