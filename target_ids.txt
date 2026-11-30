@@ -288,4 +288,3 @@ WXIA-DT.us_locals1
 WPCH-DT.us_locals1
 WUPA-DT.us_locals1
 Golf.Channel.HD.us2
-Cinemax.
