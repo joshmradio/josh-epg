@@ -117,10 +117,9 @@ SHIFTED_IDS = {
     "Oprah.Winfrey.Network.HD.West.us2": ("Oprah.Winfrey.Network.HD.us2", 3),
     "POP.HD.West.us2": ("POP.HD.us2", 3),
 }
-# Channels to look for in every source (by display name): any found are listed in guide-status.json ("found"), so
-# their ids can be added to target_ids.txt. Words that must all be in a channel's name.
-LOOK_FOR = [["ADULT", "SWIM"], ["MTV"], ["HEROES", "ICONS"], ["HSN"], ["QVC"], ["RETRO"], ["DOG", "TV"], ["DOGTV"],
-            ["WWE"], ["CARTOON"]]
+# Channels to look for in every source (by display name, all the words): any found are listed in guide-status.json
+# ("found"), so their ids can be added to target_ids.txt. Empty when there's nothing to look for.
+LOOK_FOR = []
 FOUND = {}
 # Some IPTV apps stop reading a guide after roughly 40 MB, so the playlist's own channels go first in the file and
 # the free (FAST) channels after them, with their listings kept to the next 36 hours and no cast lists.
@@ -492,7 +491,7 @@ def main():
     day_ahead = sum(1 for cid, e in ends.items() if e > now + 24 * 3600)
     iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="minutes")
     status = {
-        "found": {k: v for k, v in sorted(FOUND.items()) if len(k) < 80},
+        **({"found": {k: v for k, v in sorted(FOUND.items()) if len(k) < 80}} if FOUND else {}),
         "generated_at": iso(now),
         "channels": len(found),
         "with_listings_now_or_soon": new_cov,
