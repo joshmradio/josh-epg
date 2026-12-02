@@ -108,7 +108,20 @@ SHIFTED_IDS = {
     "Cinemax.Action.West.us2": ("Cinemax.Action.us2", 3),
     "Cinemax.Hits.West.us2": ("Cinemax.Hits.us2", 3),
     "HBO.Hits.West.us2": ("HBO.Hits.us2", 3),
+    # MOM AND SPORTS playlist
+    "E!.Entertainment.Television.HD.West.us2": ("E!.Entertainment.Television.HD.us2", 3),
+    "Food.Network.HD.West.us2": ("Food.Network.HD.us2", 3),
+    "Freeform.HD.West.us2": ("Freeform.HD.us2", 3),
+    "Home.and.Garden.Television.HD.West.us2": ("Home.and.Garden.Television.HD.us2", 3),
+    "VH1.HD.West.us2": ("VH1.HD.us2", 3),
+    "Oprah.Winfrey.Network.HD.West.us2": ("Oprah.Winfrey.Network.HD.us2", 3),
+    "POP.HD.West.us2": ("POP.HD.us2", 3),
 }
+# Channels to look for in every source (by display name): any found are listed in guide-status.json ("found"), so
+# their ids can be added to target_ids.txt. Words that must all be in a channel's name.
+LOOK_FOR = [["ADULT", "SWIM"], ["MTV"], ["HEROES", "ICONS"], ["HSN"], ["QVC"], ["RETRO"], ["DOG", "TV"], ["DOGTV"],
+            ["WWE"], ["CARTOON"]]
+FOUND = {}
 # Some IPTV apps stop reading a guide after roughly 40 MB, so the playlist's own channels go first in the file and
 # the free (FAST) channels after them, with their listings kept to the next 36 hours and no cast lists.
 FAST_AHEAD_H = 36
@@ -239,6 +252,10 @@ def read_source(data, want):
                 el.clear()
         elif el.tag == "channel":
             cid = el.get("id") or ""
+            raw_names = [(n.text or "") for n in el.findall("display-name")]
+            for words in LOOK_FOR:
+                if any(all(w in rn.upper() for w in words) for rn in raw_names):
+                    FOUND.setdefault(cid, raw_names[:2])
             names = ["".join(c for c in (n.text or "").upper() if c.isalnum()) for n in el.findall("display-name")]
             flat = "".join(c for c in cid.upper() if c.isalnum())
             if "ACCNETWORK" in names or "ACCN" in names or "ACCNETWORK" in flat:
@@ -475,6 +492,7 @@ def main():
     day_ahead = sum(1 for cid, e in ends.items() if e > now + 24 * 3600)
     iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="minutes")
     status = {
+        "found": {k: v for k, v in sorted(FOUND.items()) if len(k) < 80},
         "generated_at": iso(now),
         "channels": len(found),
         "with_listings_now_or_soon": new_cov,
