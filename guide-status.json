@@ -1,8 +1,247 @@
 {
-  "generated_at": "2026-12-02T00:46+00:00",
-  "channels": 1558,
-  "with_listings_now_or_soon": 857,
-  "with_a_day_of_listings_left": 852,
+  "found": {
+    "0057bb20ce6c5717a5a025f2a73b682a": [
+      "HSN HD"
+    ],
+    "00926ab8eb13129f7af4e863a3a6ba78": [
+      "Retro Black Laughs"
+    ],
+    "015c83c4485a597d9e2132252e2a75ae": [
+      "QVC"
+    ],
+    "34335ef32c02519d897664a78767cc59": [
+      "PBS Retro"
+    ],
+    "5bdcdf1e851dd5632e2c11d1": [
+      "QVC"
+    ],
+    "5ca672f515a62078d2ec0ad2": [
+      "MTV Pluto TV"
+    ],
+    "5cf96d351652631e36d4331f": [
+      "MTV en espa\u00f1ol"
+    ],
+    "5d14fc31252d35decbc4080b": [
+      "Yo! MTV"
+    ],
+    "5d14fd1a252d35decbc4080c": [
+      "MTV Biggest Pop"
+    ],
+    "5d14fdb8ca91eedee1633117": [
+      "MTV Spankin' New"
+    ],
+    "5d3609cd6a6c78d7672f2a81": [
+      "MTV Flow Latino"
+    ],
+    "5f8a02476b72230007e62b7d": [
+      "HSN"
+    ],
+    "67817323dd7846fe546940dd": [
+      "QVC2"
+    ],
+    "6a1610bebdf296985fd95603-5ef4e1b40d9ad000423c442a": [
+      "RetroCrush"
+    ],
+    "6a1610bebdf296985fd95603-65fb337f00433c8a0799ce98": [
+      "PBS Retro"
+    ],
+    "6a1610bebdf296985fd95603-69bda77eccad88fe7741f67c": [
+      "CW Presents WWE NXT"
+    ],
+    "6a30478d0be0264f4a4e227c": [
+      "CW Presents WWE NXT"
+    ],
+    "7a406f20f6ad468f10f6b4752b30df56": [
+      "MTV Pluto TV"
+    ],
+    "89388f7d7bf2910da37d47fa897096bd": [
+      "QVC en Espa\u00f1ol"
+    ],
+    "9cb058af15a0fdacf5aa87b78b2e3d33": [
+      "QVC2"
+    ],
+    "Adult.Swim.ca2": [
+      "Adult Swim"
+    ],
+    "AdultSwim.com.Cartoon.Network.us2": [
+      "AdultSwim com Cartoon Network"
+    ],
+    "CHSN.Chicago.Sports.Network.us2": [
+      "CHSN Chicago Sports Network"
+    ],
+    "CHSN.Plus.us2": [
+      "CHSN Plus"
+    ],
+    "Cartoon.Net.HD.uk": [
+      "Cartoon Net HD"
+    ],
+    "Cartoon.Network.(Pacific).us2": [
+      "Cartoon Network (Pacific)"
+    ],
+    "Cartoon.Network.Canada.(Pacific).ca2": [
+      "Cartoon Network Canada (Pacific)"
+    ],
+    "Cartoon.Network.Canada.ca2": [
+      "Cartoon Network Canada"
+    ],
+    "Cartoon.Network.D.ch": [
+      "Cartoon Network D"
+    ],
+    "Cartoon.Network.F.ch": [
+      "Cartoon Network F"
+    ],
+    "Cartoon.Network.HD.Canada.ca2": [
+      "Cartoon Network HD Canada"
+    ],
+    "Cartoon.Network.HD.us2": [
+      "Cartoon Network HD"
+    ],
+    "Cartoon.Netwrk.uk": [
+      "Cartoon Netwrk"
+    ],
+    "Cartoon.TV.ch": [
+      "Cartoon TV"
+    ],
+    "Cartoonito.D.ch": [
+      "Cartoonito D"
+    ],
+    "Cartoonito.F.ch": [
+      "Cartoonito F"
+    ],
+    "Cartoonito.uk": [
+      "Cartoonito"
+    ],
+    "DOG.TV.us2": [
+      "DOG TV"
+    ],
+    "HSN.Home.Shopping.Network.HD.us2": [
+      "HSN Home Shopping Network HD"
+    ],
+    "HSN2.us2": [
+      "HSN2"
+    ],
+    "Heroes.and.Icons.Network.SD.us2": [
+      "Heroes and Icons Network SD"
+    ],
+    "KMTV-DT.us_locals1": [
+      "KMTV-DT"
+    ],
+    "KWWE-LD.us_locals1": [
+      "KWWE-LD"
+    ],
+    "MTV.-.Music.Television.HD.(Pacific).us2": [
+      "MTV - Music Television HD (Pacific)"
+    ],
+    "MTV.-.Music.Television.HD.us2": [
+      "MTV - Music Television HD"
+    ],
+    "MTV.80s.uk": [
+      "MTV 80s"
+    ],
+    "MTV.Classic.us2": [
+      "MTV Classic"
+    ],
+    "MTV.France.ch": [
+      "MTV France"
+    ],
+    "MTV.HD.uk": [
+      "MTV HD"
+    ],
+    "MTV.ch": [
+      "MTV"
+    ],
+    "MTV2:.Music.Television.HD.us2": [
+      "MTV2: Music Television HD"
+    ],
+    "MTVLIVE.us2": [
+      "MTVLIVE"
+    ],
+    "QVC.Beauty.uk": [
+      "QVC Beauty"
+    ],
+    "QVC.Extra.uk": [
+      "QVC Extra"
+    ],
+    "QVC.HD.uk": [
+      "QVC HD"
+    ],
+    "QVC.HD.us2": [
+      "QVC HD"
+    ],
+    "QVC.Style.HD.uk": [
+      "QVC Style HD"
+    ],
+    "QVC2.us2": [
+      "QVC2"
+    ],
+    "QVC3.us2": [
+      "QVC3"
+    ],
+    "RETRO.us2": [
+      "RETRO"
+    ],
+    "RetroPlex.HD.us2": [
+      "RetroPlex HD"
+    ],
+    "SUMtv.Latino.us2": [
+      "SUMtv Latino"
+    ],
+    "SUMtv.us2": [
+      "SUMtv"
+    ],
+    "Stingray.Franco.Retro.ca2": [
+      "Stingray Franco Retro"
+    ],
+    "Stingray.RETRO.HD.ca2": [
+      "Stingray RETRO HD"
+    ],
+    "Stingray.RETRO.ca2": [
+      "Stingray RETRO"
+    ],
+    "Tr3s:.MTV,.Musica.y.Mas.us2": [
+      "Tr3s: MTV, Musica y Mas"
+    ],
+    "WMTV-DT.us_locals1": [
+      "WMTV-DT"
+    ],
+    "WWE.Network.us2": [
+      "WWE Network"
+    ],
+    "WWEO-LD.us_locals1": [
+      "WWEO-LD"
+    ],
+    "ac0caef9123a35df3b884b139340a597": [
+      "CW Presents WWE NXT"
+    ],
+    "blue.Retro.ch": [
+      "blue Retro"
+    ],
+    "cartoonito.I.ch": [
+      "cartoonito I"
+    ],
+    "e5475fb7b613a20f044be16a23fbcdaf": [
+      "MTV en Espa\u00f1ol"
+    ],
+    "ef298726c27d1157fedd8cb0b9367159": [
+      "QVC 365"
+    ],
+    "mtv-U.us2": [
+      "mtv-U"
+    ],
+    "plex.tv.CW.Presents.WWE.NXT.plex": [
+      "CW Presents WWE NXT"
+    ],
+    "plex.tv.PBS.Retro.plex": [
+      "PBS Retro"
+    ],
+    "plex.tv.RetroCrush.plex": [
+      "RetroCrush"
+    ]
+  },
+  "generated_at": "2026-12-02T02:06+00:00",
+  "channels": 1565,
+  "with_listings_now_or_soon": 861,
+  "with_a_day_of_listings_left": 859,
   "listings_end_for_most_channels": "2026-12-05T00:00+00:00",
   "carried_from_previous_guide": [
     "62cdc813f5def500070361eb",
@@ -248,6 +487,9 @@
     "WHOSE LINE IS IT ANYWAY 24/7"
   ],
   "blank_now": [
+    "62cdc813f5def500070361eb",
+    "6675c713fc3a46000863dde7",
+    "6785b98d688edb0008cb99be",
     "6a1610bebdf296985fd95603-5eea605474085f0040ddc767",
     "6a1610bebdf296985fd95603-5eea605474085f0040ddc76d",
     "6a1610bebdf296985fd95603-5eea605474085f0040ddc770",
