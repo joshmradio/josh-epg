@@ -1,10 +1,13 @@
 {
-  "generated_at": "2026-12-01T10:51+00:00",
-  "channels": 829,
-  "with_listings_now_or_soon": 828,
-  "with_a_day_of_listings_left": 370,
-  "listings_end_for_most_channels": "2026-12-02T03:00+00:00",
+  "generated_at": "2026-12-02T00:35+00:00",
+  "channels": 853,
+  "with_listings_now_or_soon": 853,
+  "with_a_day_of_listings_left": 392,
+  "listings_end_for_most_channels": "2026-12-02T15:00+00:00",
   "carried_from_previous_guide": [
+    "62cdc813f5def500070361eb",
+    "6675c713fc3a46000863dde7",
+    "6785b98d688edb0008cb99be",
     "AMERICAN DAD 24/7",
     "AMERICAN PIE 24/7",
     "ANIMANIACS 24/7",
@@ -87,9 +90,7 @@
     "TOY STORY MOVIES 24/7",
     "WHOSE LINE IS IT ANYWAY 24/7"
   ],
-  "blank_now": [
-    "Fox.Sports.4K.us2"
-  ],
+  "blank_now": [],
   "sources": {
     "https://vcicio.github.io/US-EPG/merged_epg.xml.gz": {
       "ok": true,
@@ -98,48 +99,48 @@
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz": {
       "ok": true,
-      "last_modified": "Tue, 01 Dec 2026 05:39:20 GMT",
-      "listings_in_file": 83518
+      "last_modified": "Tue, 01 Dec 2026 23:38:37 GMT",
+      "listings_in_file": 83586
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz": {
       "ok": true,
-      "last_modified": "Tue, 01 Dec 2026 05:39:26 GMT",
-      "listings_in_file": 575571
+      "last_modified": "Tue, 01 Dec 2026 23:38:44 GMT",
+      "listings_in_file": 572875
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US_SPORTS1.xml.gz": {
       "ok": true,
-      "last_modified": "Tue, 01 Dec 2026 05:39:27 GMT",
-      "listings_in_file": 101562
+      "last_modified": "Tue, 01 Dec 2026 23:38:45 GMT",
+      "listings_in_file": 100784
     },
     "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz": {
       "ok": true,
-      "last_modified": "Tue, 01 Dec 2026 05:39:19 GMT",
-      "listings_in_file": 42774
+      "last_modified": "Tue, 01 Dec 2026 23:38:37 GMT",
+      "listings_in_file": 42536
     },
     "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz": {
       "ok": true,
-      "last_modified": "Tue, 01 Dec 2026 05:39:05 GMT",
+      "last_modified": "Tue, 01 Dec 2026 23:38:23 GMT",
       "listings_in_file": 69789
     },
     "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz": {
       "ok": true,
-      "last_modified": "Tue, 01 Dec 2026 05:39:05 GMT",
-      "listings_in_file": 85997
+      "last_modified": "Tue, 01 Dec 2026 23:38:24 GMT",
+      "listings_in_file": 86557
     },
     "https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz": {
       "ok": true,
-      "last_modified": "Tue, 01 Dec 2026 05:39:15 GMT",
+      "last_modified": "Tue, 01 Dec 2026 23:38:33 GMT",
       "listings_in_file": 78701
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Roku/all.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 66656
+      "listings_in_file": 65871
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 9356
+      "listings_in_file": 9358
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/us.xml.gz": {
       "ok": false,
