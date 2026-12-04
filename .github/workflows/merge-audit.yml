@@ -2,7 +2,7 @@ name: Merge audit
 on:
   push:
     branches: [merge-audit]
-    paths: ["audit/run.py", "audit/logos.txt", ".github/workflows/merge-audit.yml"]
+    paths: ["audit/recheck.py", "audit/recheck.txt", ".github/workflows/merge-audit.yml"]
 permissions:
   contents: write
 jobs:
@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: python3 audit/run.py
+      - run: python3 audit/recheck.py
       - run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git add audit/out && git commit -m "Audit results" && git push
