@@ -1,0 +1,19 @@
+{
+ "merged_epg": 5562,
+ "epg_ripper_US1": "ERR HTTP Error 404: Not Found",
+ "epg_ripper_US2": 792,
+ "epg_ripper_US_LOCALS1": 4471,
+ "epg_ripper_US_LOCALS2": "ERR HTTP Error 404: Not Found",
+ "epg_ripper_US_SPORTS1": 299,
+ "epg_ripper_UK1": 487,
+ "epg_ripper_UK2": "ERR HTTP Error 404: Not Found",
+ "epg_ripper_CA1": "ERR HTTP Error 404: Not Found",
+ "epg_ripper_CA2": 696,
+ "epg_ripper_IE1": 175,
+ "epg_ripper_AU1": 345,
+ "epg_ripper_DIRECTVSPORTS1": 4,
+ "epg_ripper_FANDUEL1": 45,
+ "epg_ripper_BEIN1": 80,
+ "epg_ripper_PLEX1": 703,
+ "epg_ripper_CH1": 751
+}
