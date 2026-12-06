@@ -132,6 +132,14 @@ FILLER_DAYS = 3
 NHL_GAME_IDS = [f"NHL GAME {i:02d}" for i in range(1, 17)]
 NHL_SCHEDULE = "https://api-web.nhle.com/v1/schedule/now"
 NHL_GAME_H = 3
+# OMNI NFL game channels ("NFL.2 01" … "NFL.2 20" in the playlist; the ids are those names, set in the playlist
+# builder, because the channel names themselves change every week). The provider puts the week's games on them in
+# kickoff order (Thursday night first, Monday night last; games at the same time by away team, A-Z) and names them
+# "Away vs. Home", so the guide does the same from the NFL schedule. Each channel shows its game's name all week,
+# with the game itself at kickoff. NFL RedZone uses NFL.RedZone.HD.us2's own listings.
+NFL_GAME_IDS = [f"NFL.2 {i:02d}" for i in range(1, 21)]
+NFL_SCHEDULE = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+NFL_GAME_H = 3.5
 TRIES = 4
 RETRY_WAIT_S = 120
 KEEP_ENDED_H = 6          # listings carried over from the previous guide: keep those that ended less than this ago
@@ -193,6 +201,73 @@ def nhl_listings(now, xt):
             ET.SubElement(p, "category").text = "Sports"
             ET.SubElement(p, "category").text = "Ice Hockey"
             lst.append(p); t = stop
+        out[cid] = lst
+    return out
+
+
+def nfl_games():
+    """This week's NFL games from ESPN's public scoreboard: [(kickoff, away, home, desc), …] in the provider's order."""
+    try:
+        req = urllib.request.Request(NFL_SCHEDULE, headers={"User-Agent": "josh-epg/1.0", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.load(r)
+    except Exception as e:
+        log(f"NFL schedule unavailable: {e}")
+        return []
+    try:
+        from zoneinfo import ZoneInfo
+        eastern = ZoneInfo("America/New_York")
+    except Exception:
+        eastern = timezone.utc
+    games = []
+    for ev in data.get("events") or []:
+        try:
+            comp = (ev.get("competitions") or [{}])[0]
+            sides = {c.get("homeAway"): (c.get("team") or {}) for c in comp.get("competitors") or []}
+            away = sides["away"].get("shortDisplayName") or sides["away"].get("abbreviation", "")
+            home = sides["home"].get("shortDisplayName") or sides["home"].get("abbreviation", "")
+            start = int(datetime.strptime(ev["date"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc).timestamp())
+        except (KeyError, ValueError, TypeError):
+            continue
+        local = datetime.fromtimestamp(start, eastern)
+        kick = local.strftime("%a %b %d, %I:%M %p").replace(" 0", " ") + (" ET" if eastern is not timezone.utc else " UTC")
+        venue = (comp.get("venue") or {}).get("fullName", "")
+        tv = ", ".join(n for b in comp.get("broadcasts") or [] for n in b.get("names") or [])
+        desc = f"{sides['away'].get('displayName', away)} at {sides['home'].get('displayName', home)} · Kickoff {kick}" + \
+            (f" · {venue}" if venue else "") + (f" · TV: {tv}" if tv else "")
+        games.append((start, away, home, desc))
+    return sorted(games, key=lambda g: (g[0], g[1].lower()))
+
+
+def nfl_listings(now, xt):
+    """{channel id: [programme, …]} for the NFL.2 channels: the game's name all week, the game itself at kickoff."""
+    games = nfl_games()
+    block = FILLER_BLOCK_H * 3600
+    first, end = int(now // block) * block - block, int(now) + FILLER_DAYS * 86400
+    out = {}
+    for k, cid in enumerate(NFL_GAME_IDS):
+        lst, t = [], first
+        def add(a, b, title, desc, live=False):
+            p = ET.Element("programme", {"channel": cid, "start": xt(a), "stop": xt(b)})
+            ET.SubElement(p, "title").text = title
+            ET.SubElement(p, "desc").text = desc
+            ET.SubElement(p, "category").text = "Sports"
+            if live:
+                ET.SubElement(p, "category").text = "Football"
+                ET.SubElement(p, "live")
+            lst.append(p)
+        if k < len(games):
+            start, away, home, desc = games[k]
+            name, stop = f"{away} vs. {home}", start + int(NFL_GAME_H * 3600)
+        else:
+            start = stop = end
+            name, desc = cid, "No game on this channel this week."
+        while t < end:
+            if start <= t < stop:
+                add(t, stop, name, desc, live=True); t = stop
+                continue
+            e = min(end, (t // block + 1) * block, start if t < start else end)
+            add(t, e, name, desc if k < len(games) else "No game on this channel this week."); t = e
         out[cid] = lst
     return out
 
@@ -432,7 +507,7 @@ def main():
             lst.append(p)
         programmes[cid] = lst
         target_ids.add(cid)
-    for cid, lst in nhl_listings(now, xt).items():
+    for cid, lst in list(nhl_listings(now, xt).items()) + list(nfl_listings(now, xt).items()):
         ch = ET.Element("channel", {"id": cid}); ET.SubElement(ch, "display-name").text = cid
         channels[cid] = ch
         programmes[cid] = lst
