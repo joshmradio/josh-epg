@@ -140,6 +140,14 @@ NHL_GAME_H = 3
 NFL_GAME_IDS = [f"NFL.2 {i:02d}" for i in range(1, 21)]
 NFL_SCHEDULE = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
 NFL_GAME_H = 3.5
+# NBA League Pass game channels: two sets in the playlist, "NBA GAME 01" … "NBA GAME 20" and "NBA 01" … "NBA 13" (the
+# ids are those names, set in the playlist builder, because the channel names change every day). The provider puts each
+# day's games on them in tip-off order (games at the same time by away team, A-Z), so the guide does the same from the
+# NBA schedule: game 1 of the day on 01, game 2 on 02, … Both sets get the same listings. Each channel shows its game's
+# name all day, with the game itself at tip-off; channels with no game that day show their own name.
+NBA_GAME_IDS = [[f"NBA GAME {i:02d}", f"NBA {i:02d}" if i <= 13 else None] for i in range(1, 21)]
+NBA_SCHEDULE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={}"
+NBA_GAME_H = 2.5
 TRIES = 4
 RETRY_WAIT_S = 120
 KEEP_ENDED_H = 6          # listings carried over from the previous guide: keep those that ended less than this ago
@@ -269,6 +277,93 @@ def nfl_listings(now, xt):
             e = min(end, (t // block + 1) * block, start if t < start else end)
             add(t, e, name, desc if k < len(games) else "No game on this channel this week."); t = e
         out[cid] = lst
+    return out
+
+
+def espn_time(s):
+    for f in ("%Y-%m-%dT%H:%MZ", "%Y-%m-%dT%H:%M:%SZ"):
+        try:
+            return int(datetime.strptime(s, f).replace(tzinfo=timezone.utc).timestamp())
+        except (ValueError, TypeError):
+            pass
+    return None
+
+
+def nba_listings(now, xt):
+    """{channel id: [programme, …]} for the NBA game channels: each day's games in tip-off order, then filler."""
+    from datetime import timedelta
+    try:
+        from zoneinfo import ZoneInfo
+        eastern = ZoneInfo("America/New_York")
+    except Exception:
+        eastern = timezone(timedelta(hours=-5))
+    today = datetime.fromtimestamp(now, eastern).date()
+    block = FILLER_BLOCK_H * 3600
+    slots = {k: [] for k in range(len(NBA_GAME_IDS))}          # k -> [(day_start, day_end, game or None)]
+    for d in range(-1, FILLER_DAYS):
+        day = today + timedelta(days=d)
+        d0 = int(datetime(day.year, day.month, day.day, tzinfo=eastern).timestamp())
+        d1 = int(datetime.combine(day + timedelta(days=1), datetime.min.time(), eastern).timestamp())
+        games = []
+        try:
+            req = urllib.request.Request(NBA_SCHEDULE.format(day.strftime("%Y%m%d")),
+                                         headers={"User-Agent": "josh-epg/1.0", "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.load(r)
+            for ev in data.get("events") or []:
+                comp = (ev.get("competitions") or [{}])[0]
+                sides = {c.get("homeAway"): (c.get("team") or {}) for c in comp.get("competitors") or []}
+                start = espn_time(ev.get("date"))
+                if start is None or "away" not in sides or "home" not in sides:
+                    continue
+                away = sides["away"].get("shortDisplayName") or sides["away"].get("abbreviation", "")
+                home = sides["home"].get("shortDisplayName") or sides["home"].get("abbreviation", "")
+                tip = datetime.fromtimestamp(start, eastern).strftime("%a %b %d, %I:%M %p ET").replace(" 0", " ")
+                venue = (comp.get("venue") or {}).get("fullName", "")
+                tv = ", ".join(n for b in comp.get("broadcasts") or [] for n in b.get("names") or [])
+                desc = f"{sides['away'].get('displayName', away)} at {sides['home'].get('displayName', home)} · Tip-off {tip}" + \
+                    (f" · {venue}" if venue else "") + (f" · TV: {tv}" if tv else "")
+                games.append((start, away, home, desc))
+        except Exception as e:
+            log(f"NBA schedule unavailable for {day}: {e}")
+        games.sort(key=lambda g: (g[0], g[1].lower()))
+        for k in slots:
+            slots[k].append((d0, d1, games[k] if k < len(games) else None))
+    out = {}
+    for k, ids in enumerate(NBA_GAME_IDS):
+        lst, t = [], int(now // block) * block - block
+        def add(a, b, title, desc, live=False):
+            p = ET.Element("programme", {"channel": ids[0], "start": xt(a), "stop": xt(b)})
+            ET.SubElement(p, "title").text = title
+            ET.SubElement(p, "desc").text = desc
+            ET.SubElement(p, "category").text = "Sports"
+            if live:
+                ET.SubElement(p, "category").text = "Basketball"
+                ET.SubElement(p, "live")
+            lst.append(p)
+        for d0, d1, g in slots[k]:
+            if g:
+                start, away, home, desc = g
+                name, stop = f"{away} at {home}", start + int(NBA_GAME_H * 3600)
+            else:
+                start = stop = d1
+                name, desc = ids[0], "No game on this channel today."
+            end = max(d1, stop)
+            while t < end:
+                if start <= t < stop:
+                    add(t, stop, name, desc, live=True); t = stop
+                    continue
+                e = min(end, (t // block + 1) * block, start if t < start else end)
+                add(t, e, name, desc); t = e
+        out[ids[0]] = lst
+        if ids[1]:
+            twin = []
+            for p in lst:
+                p = copy.deepcopy(p); p.set("channel", ids[1])
+                if p.findtext("title") == ids[0]:
+                    p.find("title").text = ids[1]
+                twin.append(p)
+            out[ids[1]] = twin
     return out
 
 
@@ -507,7 +602,7 @@ def main():
             lst.append(p)
         programmes[cid] = lst
         target_ids.add(cid)
-    for cid, lst in list(nhl_listings(now, xt).items()) + list(nfl_listings(now, xt).items()):
+    for cid, lst in list(nhl_listings(now, xt).items()) + list(nfl_listings(now, xt).items()) + list(nba_listings(now, xt).items()):
         ch = ET.Element("channel", {"id": cid}); ET.SubElement(ch, "display-name").text = cid
         channels[cid] = ch
         programmes[cid] = lst
