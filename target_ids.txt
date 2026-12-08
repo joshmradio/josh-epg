@@ -521,3 +521,6 @@ plex.tv.HerSphere.by.Lionsgate.plex
 plex.tv.Tennis.Channel.2.plex
 plex.tv.The.Design.Network.plex
 plex.tv.Yahoo.Finance.plex
+NHL-UtahMammoth.us
+NHL-UtahHockeyClub.us
+NHL-Utah.us
