@@ -10,12 +10,14 @@ went blank for most channels (locals included) with no warning, because every ru
     last step fails (so GitHub emails you) when most channels have less than a day of listings left.
 """
 import json
+import re
 import copy
 import gzip
 import io
 import os
 import sys
 import time
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -148,6 +150,16 @@ NFL_GAME_H = 3.5
 NBA_GAME_IDS = [[f"NBA GAME {i:02d}", f"NBA {i:02d}" if i <= 13 else None] for i in range(1, 21)]
 NBA_SCHEDULE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={}"
 NBA_GAME_H = 2.5
+# Paramount+ event channels ("PARAMOUNT+ 01" … "PARAMOUNT+ 100" in the playlist; the ids are those names). The
+# provider renames these channels for each event, e.g. "US - PARAMOUNT 03 : ARSENAL VS REAL MADRID – 2:30 PM ET / 7:30 PM
+# UK", so the guide reads the provider's current channel names every run and lists each event at the time it gives.
+# The provider login is the repository secret PARAMOUNT_XTREAM ("server username password", e.g.
+# "http://example.net user pass"), never written into this public repository. Without it, or when the provider can't
+# be reached, the channels keep the listings from the previous guide (or show their own names).
+PARAMOUNT_COUNT = 100
+PARAMOUNT_IDS = [f"PARAMOUNT+ {i:02d}" for i in range(1, PARAMOUNT_COUNT + 1)]
+PARAMOUNT_CATEGORY = "PARAMOUNT"   # the provider category whose name contains this
+PARAMOUNT_EVENT_H = 3
 TRIES = 4
 RETRY_WAIT_S = 120
 KEEP_ENDED_H = 6          # listings carried over from the previous guide: keep those that ended less than this ago
@@ -364,6 +376,115 @@ def nba_listings(now, xt):
                     p.find("title").text = ids[1]
                 twin.append(p)
             out[ids[1]] = twin
+    return out
+
+
+PARAMOUNT_NAME = re.compile(r"^\s*(?:[A-Z]{2,3}\s*[-|:]\s*)?PARAMOUNT\+?\s*(\d{1,3})\b\s*[:\-–]?\s*(.*)$", re.I)
+PARAMOUNT_WHEN = re.compile(r"(?:\b([A-Z]{3})\s+(\d{1,2})\s*[–-]\s*)?\b(\d{1,2}):(\d{2})\s*([AP]M)\s*ET\b", re.I)
+MONTHS = {m: i for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
+
+
+def paramount_events(names, now):
+    """{slot number: (title, start or None, when-text)} from the provider's channel names."""
+    from datetime import timedelta
+    try:
+        from zoneinfo import ZoneInfo
+        eastern = ZoneInfo("America/New_York")
+    except Exception:
+        eastern = timezone(timedelta(hours=-5))
+    today = datetime.fromtimestamp(now, eastern)
+    out = {}
+    for name in names:
+        m = PARAMOUNT_NAME.match(name or "")
+        if not m:
+            continue
+        n, rest = int(m.group(1)), m.group(2).strip()
+        w = PARAMOUNT_WHEN.search(rest)
+        title = (rest[:w.start()] if w else rest).strip(" -–:/") or ""
+        start, when = None, ""
+        if w:
+            mon, day, hh, mm, ap = w.groups()
+            hh = int(hh) % 12 + (12 if ap.upper() == "PM" else 0)
+            when = rest[w.start():].strip()
+            if mon and mon.upper() in MONTHS:
+                year = today.year + (1 if MONTHS[mon.upper()] < today.month - 6 else 0)
+                try:
+                    start = int(datetime(year, MONTHS[mon.upper()], int(day), hh, int(mm), tzinfo=eastern).timestamp())
+                except ValueError:
+                    start = None
+            else:
+                # no date given: the next time it's on (today, unless that has already finished)
+                d = today.date()
+                start = int(datetime(d.year, d.month, d.day, hh, int(mm), tzinfo=eastern).timestamp())
+                if start + PARAMOUNT_EVENT_H * 3600 < now:
+                    start += 86400
+        if title or start:
+            out[n] = (title, start, when)
+    return out
+
+
+def paramount_channel_names():
+    """The provider's current names for its Paramount+ channels, or None if they can't be read."""
+    login = (os.environ.get("PARAMOUNT_XTREAM") or "").split()
+    if len(login) != 3:
+        log("Paramount+: no PARAMOUNT_XTREAM secret, so their listings are carried over or filled in")
+        return None
+    base, user, pw = login[0].rstrip("/"), login[1], login[2]
+    api = f"{base}/player_api.php?username={urllib.parse.quote(user)}&password={urllib.parse.quote(pw)}"
+    for ua in ("VLC/3.0.20 LibVLC/3.0.20", "IPTVSmartersPro", "okhttp/4.12.0"):
+        try:
+            def get(q):
+                req = urllib.request.Request(api + q, headers={"User-Agent": ua, "Accept": "application/json"})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    return json.load(r)
+            cats = [c for c in get("&action=get_live_categories") or []
+                    if PARAMOUNT_CATEGORY.lower() in str(c.get("category_name", "")).lower()]
+            names = []
+            for c in cats:
+                names += [str(x.get("name", "")) for x in get(f"&action=get_live_streams&category_id={c.get('category_id')}") or []]
+            if names:
+                log(f"Paramount+: {len(names)} channel names from {len(cats)} provider categories")
+                return names
+            log(f"Paramount+: the provider has no channels in a category named like {PARAMOUNT_CATEGORY!r}")
+            return None
+        except Exception as e:
+            err = str(e).replace(user, "…").replace(pw, "…")
+            log(f"Paramount+: couldn't read the provider's channel list as {ua}: {err}")
+    return None
+
+
+def paramount_listings(now, xt):
+    """{channel id: [programme, …]} for the Paramount+ event channels, or {} if the provider couldn't be read."""
+    names = paramount_channel_names()
+    if names is None:
+        return {}
+    events = paramount_events(names, now)
+    block = FILLER_BLOCK_H * 3600
+    first, end = int(now // block) * block - block, int(now) + FILLER_DAYS * 86400
+    out = {}
+    for k, cid in enumerate(PARAMOUNT_IDS, 1):
+        title, start, when = events.get(k, ("", None, ""))
+        name = title or cid
+        desc = (f"{title} · {when} (time as listed by the provider)" if when else title) or "No event listed on this channel."
+        stop = start + PARAMOUNT_EVENT_H * 3600 if start else end
+        if not start:
+            start = stop = end
+        lst, t = [], first
+        def add(a, b, live=False):
+            p = ET.Element("programme", {"channel": cid, "start": xt(a), "stop": xt(b)})
+            ET.SubElement(p, "title").text = name
+            ET.SubElement(p, "desc").text = desc
+            ET.SubElement(p, "category").text = "Sports"
+            if live:
+                ET.SubElement(p, "live")
+            lst.append(p)
+        while t < end:
+            if start <= t < stop:
+                add(t, min(stop, end), live=True); t = min(stop, end)
+                continue
+            e = min(end, (t // block + 1) * block, start if t < start else end)
+            add(t, e); t = e
+        out[cid] = lst
     return out
 
 
@@ -602,7 +723,21 @@ def main():
             lst.append(p)
         programmes[cid] = lst
         target_ids.add(cid)
-    for cid, lst in list(nhl_listings(now, xt).items()) + list(nfl_listings(now, xt).items()) + list(nba_listings(now, xt).items()):
+    paramount = paramount_listings(now, xt)
+    # Paramount+ channels the provider couldn't fill this time: keep what the previous guide had, or show their names
+    for cid in PARAMOUNT_IDS:
+        if cid in paramount or coverage(programmes, [cid], now):
+            continue
+        lst = []
+        for t in range(first, int(now) + FILLER_DAYS * 86400, block):
+            p = ET.Element("programme", {"channel": cid, "start": xt(t), "stop": xt(t + block)})
+            ET.SubElement(p, "title").text = cid
+            ET.SubElement(p, "desc").text = "Paramount+ events."
+            ET.SubElement(p, "category").text = "Sports"
+            lst.append(p)
+        paramount[cid] = lst
+    for cid, lst in list(nhl_listings(now, xt).items()) + list(nfl_listings(now, xt).items()) + \
+            list(nba_listings(now, xt).items()) + list(paramount.items()):
         ch = ET.Element("channel", {"id": cid}); ET.SubElement(ch, "display-name").text = cid
         channels[cid] = ch
         programmes[cid] = lst
