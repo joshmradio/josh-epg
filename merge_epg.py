@@ -631,20 +631,37 @@ def main():
     out = ET.Element("tv", {"generator-info-name": "Josh EPG Filtered Merge"})
     for cid in found:
         out.append(channels[cid])
-    seen, count = set(), 0
+    count = 0
     for cid in found:
         fast = cid in fast_ids
+        keep = []
         for p in programmes.get(cid, ()):
-            if fast and (xmltv_time(p.get("start")) or 0) > now + FAST_AHEAD_H * 3600:
+            t0, t1 = xmltv_time(p.get("start")), xmltv_time(p.get("stop"))
+            if t0 is None or t1 is None or t1 <= t0:
                 continue
+            if fast and t0 > now + FAST_AHEAD_H * 3600:
+                continue
+            keep.append((t0, t1, p))
+        # One show at a time: some sources list two shows at the same start, or shows that overlap (the NHL team
+        # channels do both), and apps then stack boxes on top of each other. Same start: the shorter one stays.
+        # Overlap: the earlier one ends where the next begins.
+        keep.sort(key=lambda x: (x[0], x[1]))
+        tidy = []
+        for t0, t1, p in keep:
+            if tidy:
+                l0, l1, lp = tidy[-1]
+                if t0 == l0:
+                    continue
+                if t0 < l1:
+                    tidy[-1] = (l0, t0, lp)
+            tidy.append((t0, t1, p))
+        for t0, t1, p in tidy:
             for cr in p.findall("credits"):
                 p.remove(cr)
-            key = (p.get("start"), p.get("stop"), p.findtext("title"))
-            if (cid, key) in seen:
-                continue
-            seen.add((cid, key))
-            if p.get("channel") != cid:
+            if p.get("channel") != cid or xmltv_time(p.get("stop")) != t1:
                 p = copy.deepcopy(p); p.set("channel", cid)
+                if xmltv_time(p.get("stop")) != t1:
+                    p.set("stop", xmltv_stamp(t1))
             out.append(p); count += 1
     xml_bytes = ET.tostring(out, encoding="utf-8", xml_declaration=True)
     tmp = OUTPUT + ".tmp"
