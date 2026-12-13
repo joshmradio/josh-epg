@@ -41,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add guide.xml.gz guide-status.json
+          git add guide.xml.gz guide-roku.xml guide-status.json
           if git diff --cached --quiet; then
             echo "Guide is unchanged."
           else

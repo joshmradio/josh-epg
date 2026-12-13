@@ -47,6 +47,7 @@ REQUIRED = {
     "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz",
 }
 OUTPUT = "guide.xml.gz"
+ROKU_OUTPUT = "guide-roku.xml"          # plain (not .gz) and only the next day or so: for the Roku app
 # Old channel id in target_ids.txt -> the id a source uses now.
 CHANNEL_ID_ALIASES = {
     "SkyPremiereHD.uk": "Sky.Premiere.uk",
@@ -804,6 +805,28 @@ def main():
         f.write(xml_bytes)
     os.replace(tmp, OUTPUT)
     log(f"Published FILTERED {OUTPUT}: {len(found)} channels, {count} listings, {new_cov} with listings now or soon")
+
+    # Roku apps can't unzip .gz guides, so they get a small plain copy: each show's channel, times, title and
+    # description, from 3 hours ago to 30 hours ahead (this runs every 2 hours, so that's always enough).
+    roku = ET.Element("tv")
+    kept = 0
+    for el in out:
+        if el.tag != "programme":
+            continue
+        t0, t1 = xmltv_time(el.get("start")), xmltv_time(el.get("stop"))
+        if t0 is None or t1 is None or t1 < now - 3 * 3600 or t0 > now + 30 * 3600:
+            continue
+        p = ET.SubElement(roku, "programme", {"start": el.get("start"), "stop": el.get("stop"), "channel": el.get("channel")})
+        for tag in ("title", "desc"):
+            v = el.find(tag)
+            if v is not None and (v.text or "").strip():
+                ET.SubElement(p, tag).text = v.text.strip()
+        kept += 1
+    tmp = ROKU_OUTPUT + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(ET.tostring(roku, encoding="utf-8", xml_declaration=True))
+    os.replace(tmp, ROKU_OUTPUT)
+    log(f"Published {ROKU_OUTPUT} for Roku: {kept} listings")
 
     # How far ahead the listings go: the workflow warns you when they are running out
     ends = {}
