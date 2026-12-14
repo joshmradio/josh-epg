@@ -41,6 +41,14 @@ FAST_SOURCES = [
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz",
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/us.xml.gz",
 ]
+# Backup guides for free channels: when a Pluto TV or Plex channel's own listings run out (Plex often has under a day),
+# the same channel's listings from another free service (matched by name) fill in after them. SNL Vault: Plex's
+# listings stop early, Samsung TV Plus has the rest of the day.
+BACKUP_SOURCES = [
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/us.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Roku/all.xml.gz",
+]
+BACKUP_WHEN_H = 12      # a free channel whose listings end within this many hours gets the backup's listings after them
 # Sources the guide can't do without: if one of these still has no listings after every retry, nothing is published.
 REQUIRED = {
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
@@ -685,6 +693,44 @@ def main():
         programmes[west_id] = shifted
         target_ids.add(west_id)
         log(f"EPG_SHIFT {west_id} = {east_id} +{hours}h ({len(shifted)} listings)")
+
+    # Free channels whose own listings run out soon: continue them from another free service's guide (same name)
+    def name_key(el):
+        n = el.find("display-name")
+        return "".join(c for c in (n.text or "").upper() if c.isalnum()) if n is not None else ""
+    def last_stop(cid):
+        return max((xmltv_time(p.get("stop")) or 0 for p in programmes.get(cid, ())), default=0)
+    short = {}
+    for cid in fast_ids:
+        if cid in channels and last_stop(cid) < now + BACKUP_WHEN_H * 3600:
+            k = name_key(channels[cid])
+            if k:
+                short.setdefault(k, []).append(cid)
+    if short:
+        log(f"{sum(len(v) for v in short.values())} free channels run out within {BACKUP_WHEN_H}h; looking in the backup guides")
+        filled = []
+        for url in BACKUP_SOURCES:
+            try:
+                bchans, bprogs, _, _ = read_source(download(url), _AnyId())
+            except Exception as e:
+                log(f"WARNING backup {url}: {e}")
+                continue
+            for bid, bel in bchans.items():
+                for cid in short.get(name_key(bel), ()):
+                    after = last_stop(cid)
+                    extra = []
+                    for p in bprogs.get(bid, ()):
+                        start, stop = xmltv_time(p.get("start")), xmltv_time(p.get("stop"))
+                        if start is None or stop is None or stop <= max(after, now - 3600):
+                            continue
+                        q = copy.deepcopy(p); q.set("channel", cid)
+                        if start < after:
+                            q.set("start", xmltv_stamp(after))
+                        extra.append(q)
+                    if extra:
+                        programmes.setdefault(cid, []).extend(extra)
+                        filled.append(f"{cid} +{len(extra)} from {url.split('/')[-2]}")
+        log(f"BACKUP filled {len(filled)}: {', '.join(filled[:30])}")
 
     # Carry over: a channel left without anything current keeps the previous guide's still-useful listings
     prev_chans, prev_progs = load_previous()
