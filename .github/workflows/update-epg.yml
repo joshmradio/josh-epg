@@ -37,7 +37,7 @@ jobs:
           PARAMOUNT_XTREAM: ${{ secrets.PARAMOUNT_XTREAM }}   # provider login for the Paramount+ event names
         run: python merge_epg.py
 
-      # Pluto TV: each channel's stream file gets fresh links (Pluto's last a day), so the playlists keep working
+      # Pluto TV playlists: Pluto's stream links last a day, so they're made fresh every run
       - name: Make Pluto TV playlists
         run: python pluto_m3u.py
 
@@ -45,7 +45,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add guide.xml.gz guide-roku.xml guide-status.json pluto-*.m3u pluto
+          git add guide.xml.gz guide-roku.xml guide-status.json pluto-*.m3u
           if git diff --cached --quiet; then
             echo "Guide is unchanged."
           else
