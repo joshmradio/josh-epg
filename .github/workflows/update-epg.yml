@@ -41,11 +41,15 @@ jobs:
       - name: Make Pluto TV playlists
         run: python pluto_m3u.py
 
+      # Channel logos made ready for the guide (clear background, no empty margins, light if dark): clean/
+      - name: Clean channel logos
+        run: pip install --quiet pillow && python clean_logos.py
+
       - name: Commit guide if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add guide.xml.gz guide-roku.xml guide-status.json pluto-*.m3u
+          git add guide.xml.gz guide-roku.xml guide-status.json clean pluto-*.m3u
           if git diff --cached --quiet; then
             echo "Guide is unchanged."
           else
