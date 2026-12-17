@@ -604,6 +604,9 @@ def provider_channel_names(label, env_names, category):
             log(f"{label}: no {env} secret")
             continue
         base, user, pw = login[0].rstrip("/"), login[1], login[2]
+        if label == "Peacock":   # shape only (server, lengths), never the login itself
+            log(f"{label}: {env} = server {urllib.parse.urlsplit(base).netloc or base[:30]!r}, "
+                f"username {len(user)} characters, password {len(pw)} characters")
         api = f"{base}/player_api.php?username={urllib.parse.quote(user)}&password={urllib.parse.quote(pw)}"
         for ua in ("VLC/3.0.20 LibVLC/3.0.20", "IPTVSmartersPro", "okhttp/4.12.0"):
             try:
