@@ -1,12 +1,11 @@
 {
-  "generated_at": "2026-12-17T18:59+00:00",
-  "channels": 2035,
-  "with_listings_now_or_soon": 2032,
-  "with_a_day_of_listings_left": 1434,
-  "listings_end_for_most_channels": "2026-12-19T00:38+00:00",
+  "generated_at": "2026-12-17T23:36+00:00",
+  "channels": 2036,
+  "with_listings_now_or_soon": 2033,
+  "with_a_day_of_listings_left": 1351,
+  "listings_end_for_most_channels": "2026-12-19T00:42+00:00",
   "carried_from_previous_guide": [
     "6a1610bebdf296985fd95603-6615522e50e81fa51eb0df60",
-    "6a1610bebdf296985fd95603-6615522e50e81fa51eb0df61",
     "6a1610bebdf296985fd95603-6615522e50e81fa51eb0df62",
     "AMERICAN DAD 24/7",
     "AMERICAN PIE 24/7",
@@ -345,14 +344,14 @@
   ],
   "blank_now": [
     "6a1610bebdf296985fd95603-6615522e50e81fa51eb0df60",
-    "6a1610bebdf296985fd95603-6615522e50e81fa51eb0df61",
+    "6a1610bebdf296985fd95603-6615522e50e81fa51eb0df62",
     "Fox.Sports.4K.us2"
   ],
   "sources": {
     "https://vcicio.github.io/US-EPG/merged_epg.xml.gz": {
       "ok": true,
-      "last_modified": "Thu, 17 Dec 2026 14:13:38 GMT",
-      "listings_in_file": 456014
+      "last_modified": "Thu, 17 Dec 2026 23:10:20 GMT",
+      "listings_in_file": 391107
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz": {
       "ok": true,
@@ -397,12 +396,12 @@
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Roku/all.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 68132
+      "listings_in_file": 68029
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 9528
+      "listings_in_file": 9625
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/us.xml.gz": {
       "ok": true,
