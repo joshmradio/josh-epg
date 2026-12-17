@@ -611,11 +611,23 @@ def provider_channel_names(label, env_names, category):
                     req = urllib.request.Request(api + q, headers={"User-Agent": ua, "Accept": "application/json"})
                     with urllib.request.urlopen(req, timeout=60) as r:
                         return json.load(r)
-                cats = [c for c in get("&action=get_live_categories") or []
+                def items(v, what):
+                    """The provider's list, whether it sends a list or a {id: item} object; explains anything else."""
+                    if isinstance(v, dict):
+                        if "user_info" in v:
+                            ui = v.get("user_info") or {}
+                            raise RuntimeError(f"{what}: the provider refused the login (auth={ui.get('auth')}, "
+                                               f"status={ui.get('status')}, message={str(ui.get('message', ''))[:80]!r})")
+                        v = list(v.values())
+                    if not isinstance(v, list):
+                        raise RuntimeError(f"{what}: unexpected reply {type(v).__name__}: {str(v)[:120]!r}")
+                    return [x for x in v if isinstance(x, dict)]
+                cats = [c for c in items(get("&action=get_live_categories"), "categories")
                         if category.lower() in str(c.get("category_name", "")).lower()]
                 names = []
                 for c in cats:
-                    names += [str(x.get("name", "")) for x in get(f"&action=get_live_streams&category_id={c.get('category_id')}") or []]
+                    names += [str(x.get("name", "")) for x in
+                              items(get(f"&action=get_live_streams&category_id={c.get('category_id')}"), "channels")]
                 if names:
                     log(f"{label}: {len(names)} channel names from {len(cats)} provider categories ({env})")
                     return names
