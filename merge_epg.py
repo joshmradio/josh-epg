@@ -596,14 +596,43 @@ def paramount_events(names, now):
     return event_channel_events(names, now, PARAMOUNT_NAME, PARAMOUNT_EVENT_H)
 
 
+DEFAULT_XTREAM_SERVER = {"PEACOCK_XTREAM": "http://ernstan.online"}   # used when the secret is just "username password"
+
+
+def parse_xtream_login(raw, default_server=None):
+    """(server, username, password) from 'http://server user pass', 'server user pass', a stream link
+    'http://server/live/user/pass/123.ts' (also /user/pass/123), or a player_api / get.php link. None if it isn't one."""
+    raw = (raw or "").strip().strip('"\'')
+    if not raw:
+        return None
+    m = re.search(r"(https?://[^/\s]+)/(?:live/|movie/|series/)?([^/\s]+)/([^/\s]+)/\d+(?:\.\w+)?\b", raw)
+    if m:
+        return m.group(1), urllib.parse.unquote(m.group(2)), urllib.parse.unquote(m.group(3))
+    m = re.search(r"(https?://[^/\s?]+)[^\s?]*\?\S*", raw)
+    if m:
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(m.group(0)).query)
+        if q.get("username") and q.get("password"):
+            return m.group(1), q["username"][0], q["password"][0]
+    parts = [p for p in re.split(r"[\s,;]+", raw) if p]
+    if len(parts) == 3:
+        base = parts[0] if "://" in parts[0] else "http://" + parts[0]
+        return base.rstrip("/"), parts[1], parts[2]
+    if len(parts) == 2 and default_server and "://" not in raw:
+        return default_server, parts[0], parts[1]
+    return None
+
+
 def provider_channel_names(label, env_names, category):
     """The provider's current names for the channels in its categories named like `category`, or None."""
     for env in env_names:
-        login = (os.environ.get(env) or "").split()
-        if len(login) != 3:
-            log(f"{label}: no {env} secret")
+        login = parse_xtream_login(os.environ.get(env) or "", DEFAULT_XTREAM_SERVER.get(env))
+        if not login:
+            raw = (os.environ.get(env) or "").strip()
+            log(f"{label}: no usable {env} secret" + (f" ({len(re.split(r'[\s,;]+', raw))} parts, "
+                f"{'with' if '://' in raw else 'no'} server address; expected 'http://server username password' "
+                f"or a stream link)" if raw else ""))
             continue
-        base, user, pw = login[0].rstrip("/"), login[1], login[2]
+        base, user, pw = login
         if label == "Peacock":   # shape only (server, lengths), never the login itself
             log(f"{label}: {env} = server {urllib.parse.urlsplit(base).netloc or base[:30]!r}, "
                 f"username {len(user)} characters, password {len(pw)} characters")
