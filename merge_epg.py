@@ -169,6 +169,14 @@ PARAMOUNT_COUNT = 100
 PARAMOUNT_IDS = [f"PARAMOUNT+ {i:02d}" for i in range(1, PARAMOUNT_COUNT + 1)]
 PARAMOUNT_CATEGORY = "PARAMOUNT"   # the provider category whose name contains this
 PARAMOUNT_EVENT_H = 3
+# Peacock event channels ("PEACOCK 01" … "PEACOCK 100" in the playlist; the ids are those names), named by the
+# provider just like the Paramount+ ones, e.g. "US - PEACOCK 09 : LIVERPOOL VS SPURS – 12:30 PM ET / 5:30 PM UK".
+# The login is the repository secret PEACOCK_XTREAM ("server username password"); without it the Paramount+ login is
+# tried (the same provider panel also carries the Peacock list). peacock-events-seed.txt holds the provider's names
+# as of the day the channels were added, used only if neither login can be read.
+PEACOCK_COUNT = 100
+PEACOCK_IDS = [f"PEACOCK {i:02d}" for i in range(1, PEACOCK_COUNT + 1)]
+PEACOCK_SEED = "peacock-events-seed.txt"
 TRIES = 4
 RETRY_WAIT_S = 120
 KEEP_ENDED_H = 6          # listings carried over from the previous guide: keep those that ended less than this ago
@@ -388,94 +396,269 @@ def nba_listings(now, xt):
     return out
 
 
-PARAMOUNT_NAME = re.compile(r"^\s*(?:[A-Z]{2,3}\s*[-|:]\s*)?PARAMOUNT\+?\s*(\d{1,3})\b\s*[:\-–]?\s*(.*)$", re.I)
-PARAMOUNT_WHEN = re.compile(r"(?:\b([A-Z]{3})\s+(\d{1,2})\s*[–-]\s*)?\b(\d{1,2}):(\d{2})\s*([AP]M)\s*ET\b", re.I)
+def event_name_re(word):
+    """'US - PEACOCK 09 : LIVERPOOL VS SPURS – 12:30 PM ET / 5:30 PM UK' -> slot 9, rest."""
+    return re.compile(r"^\s*(?:[A-Z]{2,3}\s*[-|:]\s*)?" + word + r"\+?\s*(\d{1,3})\b\s*[:\-–]?\s*(.*)$", re.I)
+
+
+PARAMOUNT_NAME = event_name_re("PARAMOUNT")
+PEACOCK_NAME = event_name_re("PEACOCK")
+EVENT_WHEN = re.compile(r"(?:\b([A-Z]{3})\s+(\d{1,2})\s*[–-]\s*)?\b(\d{1,2}):(\d{2})\s*([AP]M)\s*ET\b", re.I)
+PARAMOUNT_WHEN = EVENT_WHEN
 MONTHS = {m: i for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
 
 
-def paramount_events(names, now):
-    """{slot number: (title, start or None, when-text)} from the provider's channel names."""
+def eastern_tz():
     from datetime import timedelta
     try:
         from zoneinfo import ZoneInfo
-        eastern = ZoneInfo("America/New_York")
+        return ZoneInfo("America/New_York")
     except Exception:
-        eastern = timezone(timedelta(hours=-5))
-    today = datetime.fromtimestamp(now, eastern)
-    out = {}
+        return timezone(timedelta(hours=-5))
+
+
+# Real schedules used to date "TEAM VS TEAM" events that the provider lists without a date (ESPN's public scoreboards,
+# one ET day per request).
+ESPN_LEAGUES = ["football/nfl", "basketball/nba", "hockey/nhl", "soccer/eng.1", "soccer/eng.fa", "soccer/eng.league_cup",
+                "soccer/uefa.champions", "basketball/mens-college-basketball", "basketball/womens-college-basketball",
+                "football/college-football"]
+ESPN_BOARD = "https://site.api.espn.com/apis/site/v2/sports/{}/scoreboard?dates={}&limit=500{}"
+TEAM_ALIASES = {"MU": "MAN UTD", "MUN": "MAN UTD", "GSW": "GS", "SAS": "SA", "NYK": "NY", "UTA": "UTAH", "WAS": "WSH",
+                "NOP": "NO", "PHO": "PHX"}
+_espn_cache = {}
+
+
+def team_key(s):
+    s = re.sub(r"[.'’]", "", (s or "").upper()).replace("&", "AND")
+    s = re.sub(r"\bUNITED\b", "UTD", s)          # "Man United" / "Man Utd"
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def espn_games(day):
+    """[(start, [{names of team 1}, {names of team 2}]), …] for every league's games on this ET day."""
+    if day in _espn_cache:
+        return _espn_cache[day]
+    from concurrent.futures import ThreadPoolExecutor
+    def one(lg):
+        extra = {"basketball/mens-college-basketball": "&groups=50", "basketball/womens-college-basketball": "&groups=50",
+                 "football/college-football": "&groups=80"}.get(lg, "")
+        try:
+            req = urllib.request.Request(ESPN_BOARD.format(lg, day.strftime("%Y%m%d"), extra),
+                                         headers={"User-Agent": "josh-epg/1.0", "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                data = json.load(r)
+        except Exception:
+            return []
+        games = []
+        for e in data.get("events") or []:
+            try:
+                start = int(datetime.strptime(e["date"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc).timestamp())
+            except (KeyError, ValueError):
+                continue
+            teams = []
+            for c in (e.get("competitions") or [{}])[0].get("competitors") or []:
+                t = c.get("team") or {}
+                teams.append({team_key(t.get(k)) for k in ("displayName", "shortDisplayName", "name", "location",
+                                                           "abbreviation", "nickname") if t.get(k)})
+            if len(teams) == 2:
+                games.append((start, teams))
+        return games
+    with ThreadPoolExecutor(6) as pool:
+        out = [g for lst in pool.map(one, ESPN_LEAGUES) for g in lst]
+    _espn_cache[day] = out
+    return out
+
+
+def matchup(title):
+    """'PERFORMANCE VIEW ARS VS MU' -> ('ARS', 'MAN UNITED'); None if it isn't one team against another."""
+    m = re.match(r"^(?:PERFORMANCE VIEW|ACTION CAMS?|ALT(?:ERNATE)? CAST)?\s*(.+?)\s+(?:VS?\.?|AT|@)\s+(.+)$", title or "", re.I)
+    if not m:
+        return None
+    a, b = (team_key(x) for x in m.groups())
+    return TEAM_ALIASES.get(a, a), TEAM_ALIASES.get(b, b)
+
+
+def find_game(teams, hm, lo, hi, games_on):
+    """The ET date of the game between these teams nearest the listed time, from lo to hi (inclusive), or None."""
+    from datetime import timedelta
+    eastern = eastern_tz()
+    best = None
+    d = lo
+    while d <= hi:
+        for start, (x, y) in games_on(d):
+            if (teams[0] in x and teams[1] in y) or (teams[0] in y and teams[1] in x):
+                t = datetime.fromtimestamp(start, eastern)
+                if t.date() != d:
+                    continue
+                diff = abs(t.hour * 60 + t.minute - (hm[0] * 60 + hm[1]))
+                if diff <= 120 and (best is None or diff < best[0]):
+                    best = (diff, d)
+        if best is not None:
+            return best[1]
+        d += timedelta(days=1)
+    return None
+
+
+def event_channel_events(names, now, name_re, event_h, games_on=None):
+    """{slot number: (title, start or None, when-text)} from the provider's channel names.
+
+    The provider writes a date only when the US and UK dates differ ("DEC 19 – 8:30 PM ET / DEC 20 – 1:30 AM UK");
+    otherwise just the time. Its list runs in date order, a day at a time, each day in time order, so an event
+    without a date is on the same day as the dated event after it (or before it), one day earlier (or later) for
+    every time the clock goes backwards in between (e.g. 1:00 PM then 4:30 AM = the next day)."""
+    from datetime import timedelta
+    eastern = eastern_tz()
+    today = datetime.fromtimestamp(now, eastern).date()
+    rows = []
     for name in names:
-        m = PARAMOUNT_NAME.match(name or "")
+        m = name_re.match(name or "")
         if not m:
             continue
         n, rest = int(m.group(1)), m.group(2).strip()
-        w = PARAMOUNT_WHEN.search(rest)
+        w = EVENT_WHEN.search(rest)
         title = (rest[:w.start()] if w else rest).strip(" -–:/") or ""
-        start, when = None, ""
-        if w:
-            mon, day, hh, mm, ap = w.groups()
-            hh = int(hh) % 12 + (12 if ap.upper() == "PM" else 0)
-            when = rest[w.start():].strip()
-            if mon and mon.upper() in MONTHS:
-                year = today.year + (1 if MONTHS[mon.upper()] < today.month - 6 else 0)
-                try:
-                    start = int(datetime(year, MONTHS[mon.upper()], int(day), hh, int(mm), tzinfo=eastern).timestamp())
-                except ValueError:
-                    start = None
-            else:
-                # no date given: the next time it's on (today, unless that has already finished)
-                d = today.date()
-                start = int(datetime(d.year, d.month, d.day, hh, int(mm), tzinfo=eastern).timestamp())
-                if start + PARAMOUNT_EVENT_H * 3600 < now:
-                    start += 86400
+        if not w:
+            rows.append([n, title, None, None, ""]); continue
+        mon, day, hh, mm, ap = w.groups()
+        hm = (int(hh) % 12 + (12 if ap.upper() == "PM" else 0), int(mm))
+        date = None
+        if mon and mon.upper() in MONTHS:
+            year = today.year + (1 if MONTHS[mon.upper()] < today.month - 6 else 0)
+            try:
+                date = datetime(year, MONTHS[mon.upper()], int(day)).date()
+            except ValueError:
+                date = None
+        rows.append([n, title, hm, date, rest[w.start():].strip()])
+    rows.sort(key=lambda r: r[0])
+    # day number of each timed row, counting a new day whenever the time goes backwards
+    timed = [r for r in rows if r[2]]
+    dayno, d, prev = {}, 0, None
+    for r in timed:
+        if prev is not None and r[2] < prev:
+            d += 1
+        dayno[r[0]] = d; prev = r[2]
+    # Team against team without a date: that game's day in the real schedule, searched from the last known day to
+    # the next dated event's day. Each one found becomes a known day too.
+    games_on = games_on or espn_games
+    known = {r[0]: r[3] for r in timed if r[3]}
+    last, found = today, 0
+    for r in timed:
+        n, title, hm, date = r[0], r[1], r[2], r[3]
+        if date:
+            last = max(last, date); continue
+        teams = matchup(title)
+        if not teams:
+            continue
+        nxt = [known[k] for k in sorted(known) if k > n]
+        hi = nxt[0] if nxt else last + timedelta(days=45)
+        if hi < last:
+            hi = last
+        g = find_game(teams, hm, last, min(hi, today + timedelta(days=45)), games_on)
+        if g:
+            known[n] = g; last = g; found += 1
+    if found:
+        log(f"Event channels: {found} undated games dated from the real schedules")
+    anchors = [(k, d) for k, d in sorted(known.items())]
+    out = {}
+    for n, title, hm, date, when in rows:
+        start = None
+        if hm:
+            if date is None and n in known:
+                date = known[n]
+            if date is None and anchors:
+                after = [a for a in anchors if a[0] > n]
+                before = [a for a in anchors if a[0] < n]
+                if after:   # the next known day, one day earlier for each time the clock went back in between
+                    date = after[0][1] - timedelta(days=dayno[after[0][0]] - dayno[n])
+                    if before and date < before[-1][1]:
+                        date = before[-1][1]
+                else:
+                    date = before[-1][1] + timedelta(days=dayno[n] - dayno[before[-1][0]])
+                if re.search(r"\bSUPERCROSS RD\b|\bRACE DAY LIVE\b", title, re.I) and date.weekday() != 5:
+                    # Supercross races are on Saturdays: the Saturday before, unless that's before the last known day
+                    sat = date - timedelta(days=(date.weekday() - 5) % 7)
+                    date = sat if not before or sat >= before[-1][1] else sat + timedelta(days=7)
+            if date is None:   # no dated event anywhere: the next time it's on
+                date = today
+                if datetime(date.year, date.month, date.day, *hm, tzinfo=eastern).timestamp() + event_h * 3600 < now:
+                    date += timedelta(days=1)
+            start = int(datetime(date.year, date.month, date.day, *hm, tzinfo=eastern).timestamp())
+            if start + event_h * 3600 < now or start > now + 45 * 86400:   # over, or a date that can't be right
+                if start + event_h * 3600 < now:
+                    title, when = "", ""
+                start = None
         if title or start:
             out[n] = (title, start, when)
     return out
 
 
-def paramount_channel_names():
-    """The provider's current names for its Paramount+ channels, or None if they can't be read."""
-    login = (os.environ.get("PARAMOUNT_XTREAM") or "").split()
-    if len(login) != 3:
-        log("Paramount+: no PARAMOUNT_XTREAM secret, so their listings are carried over or filled in")
-        return None
-    base, user, pw = login[0].rstrip("/"), login[1], login[2]
-    api = f"{base}/player_api.php?username={urllib.parse.quote(user)}&password={urllib.parse.quote(pw)}"
-    for ua in ("VLC/3.0.20 LibVLC/3.0.20", "IPTVSmartersPro", "okhttp/4.12.0"):
-        try:
-            def get(q):
-                req = urllib.request.Request(api + q, headers={"User-Agent": ua, "Accept": "application/json"})
-                with urllib.request.urlopen(req, timeout=60) as r:
-                    return json.load(r)
-            cats = [c for c in get("&action=get_live_categories") or []
-                    if PARAMOUNT_CATEGORY.lower() in str(c.get("category_name", "")).lower()]
-            names = []
-            for c in cats:
-                names += [str(x.get("name", "")) for x in get(f"&action=get_live_streams&category_id={c.get('category_id')}") or []]
-            if names:
-                log(f"Paramount+: {len(names)} channel names from {len(cats)} provider categories")
-                return names
-            log(f"Paramount+: the provider has no channels in a category named like {PARAMOUNT_CATEGORY!r}")
-            return None
-        except Exception as e:
-            err = str(e).replace(user, "…").replace(pw, "…")
-            log(f"Paramount+: couldn't read the provider's channel list as {ua}: {err}")
+def paramount_events(names, now):
+    return event_channel_events(names, now, PARAMOUNT_NAME, PARAMOUNT_EVENT_H)
+
+
+def provider_channel_names(label, env_names, category):
+    """The provider's current names for the channels in its categories named like `category`, or None."""
+    for env in env_names:
+        login = (os.environ.get(env) or "").split()
+        if len(login) != 3:
+            log(f"{label}: no {env} secret")
+            continue
+        base, user, pw = login[0].rstrip("/"), login[1], login[2]
+        api = f"{base}/player_api.php?username={urllib.parse.quote(user)}&password={urllib.parse.quote(pw)}"
+        for ua in ("VLC/3.0.20 LibVLC/3.0.20", "IPTVSmartersPro", "okhttp/4.12.0"):
+            try:
+                def get(q):
+                    req = urllib.request.Request(api + q, headers={"User-Agent": ua, "Accept": "application/json"})
+                    with urllib.request.urlopen(req, timeout=60) as r:
+                        return json.load(r)
+                cats = [c for c in get("&action=get_live_categories") or []
+                        if category.lower() in str(c.get("category_name", "")).lower()]
+                names = []
+                for c in cats:
+                    names += [str(x.get("name", "")) for x in get(f"&action=get_live_streams&category_id={c.get('category_id')}") or []]
+                if names:
+                    log(f"{label}: {len(names)} channel names from {len(cats)} provider categories ({env})")
+                    return names
+                log(f"{label}: the {env} provider has no channels in a category named like {category!r}")
+                break
+            except Exception as e:
+                err = str(e).replace(user, "…").replace(pw, "…")
+                log(f"{label}: couldn't read the {env} provider's channel list as {ua}: {err}")
     return None
 
 
-def paramount_listings(now, xt):
-    """{channel id: [programme, …]} for the Paramount+ event channels, or {} if the provider couldn't be read."""
-    names = paramount_channel_names()
-    if names is None:
-        return {}
-    events = paramount_events(names, now)
+def paramount_channel_names():
+    return provider_channel_names("Paramount+", ["PARAMOUNT_XTREAM"], PARAMOUNT_CATEGORY)
+
+
+def peacock_channel_names():
+    names = provider_channel_names("Peacock", ["PEACOCK_XTREAM", "PARAMOUNT_XTREAM"], "PEACOCK")
+    seed = []
+    try:
+        seed = [l.strip() for l in open(PEACOCK_SEED, encoding="utf-8") if l.strip()]
+    except OSError:
+        pass
+    if names and seed:   # say whether the provider's list is the one in the playlist (same names on the same slots)
+        a = {m.group(1): m.group(2) for m in map(PEACOCK_NAME.match, names) if m}
+        b = {m.group(1): m.group(2) for m in map(PEACOCK_NAME.match, seed) if m}
+        both = set(a) & set(b)
+        log(f"Peacock: {sum(a[k] == b[k] for k in both)} of {len(both)} slots match the playlist's names")
+    if not names and seed:
+        log(f"Peacock: using the {len(seed)} names in {PEACOCK_SEED}")
+        names = seed
+    return names
+
+
+def event_channel_listings(ids, events, now, xt, event_h):
+    """{channel id: [programme, …]}: each channel's event at its time, titled with the event all around it."""
     block = FILLER_BLOCK_H * 3600
     first, end = int(now // block) * block - block, int(now) + FILLER_DAYS * 86400
     out = {}
-    for k, cid in enumerate(PARAMOUNT_IDS, 1):
+    for k, cid in enumerate(ids, 1):
         title, start, when = events.get(k, ("", None, ""))
         name = title or cid
         desc = (f"{title} · {when} (time as listed by the provider)" if when else title) or "No event listed on this channel."
-        stop = start + PARAMOUNT_EVENT_H * 3600 if start else end
+        stop = start + event_h * 3600 if start else end
         if not start:
             start = stop = end
         lst, t = [], first
@@ -495,6 +678,23 @@ def paramount_listings(now, xt):
             add(t, e); t = e
         out[cid] = lst
     return out
+
+
+def paramount_listings(now, xt):
+    """{channel id: [programme, …]} for the Paramount+ event channels, or {} if the provider couldn't be read."""
+    names = paramount_channel_names()
+    if names is None:
+        return {}
+    return event_channel_listings(PARAMOUNT_IDS, paramount_events(names, now), now, xt, PARAMOUNT_EVENT_H)
+
+
+def peacock_listings(now, xt):
+    """{channel id: [programme, …]} for the Peacock event channels, or {} if no names could be read."""
+    names = peacock_channel_names()
+    if not names:
+        return {}
+    return event_channel_listings(PEACOCK_IDS, event_channel_events(names, now, PEACOCK_NAME, PARAMOUNT_EVENT_H),
+                                  now, xt, PARAMOUNT_EVENT_H)
 
 
 def log(*a):
@@ -771,15 +971,16 @@ def main():
         programmes[cid] = lst
         target_ids.add(cid)
     paramount = paramount_listings(now, xt)
-    # Paramount+ channels the provider couldn't fill this time: keep what the previous guide had, or show their names
-    for cid in PARAMOUNT_IDS:
+    paramount.update(peacock_listings(now, xt))
+    # Event channels the provider couldn't fill this time: keep what the previous guide had, or show their names
+    for cid in PARAMOUNT_IDS + PEACOCK_IDS:
         if cid in paramount or coverage(programmes, [cid], now):
             continue
         lst = []
         for t in range(first, int(now) + FILLER_DAYS * 86400, block):
             p = ET.Element("programme", {"channel": cid, "start": xt(t), "stop": xt(t + block)})
             ET.SubElement(p, "title").text = cid
-            ET.SubElement(p, "desc").text = "Paramount+ events."
+            ET.SubElement(p, "desc").text = ("Peacock" if cid.startswith("PEACOCK") else "Paramount+") + " events."
             ET.SubElement(p, "category").text = "Sports"
             lst.append(p)
         paramount[cid] = lst

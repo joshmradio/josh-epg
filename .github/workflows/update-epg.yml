@@ -7,6 +7,7 @@ on:
     paths:
       - "merge_epg.py"
       - "target_ids.txt"
+      - "peacock-events-seed.txt"
       - ".github/workflows/update-epg.yml"
   schedule:
     - cron: "17 */2 * * *"     # every 2 hours (Pluto TV only publishes about a day ahead)
@@ -35,6 +36,7 @@ jobs:
       - name: Build and validate guide
         env:
           PARAMOUNT_XTREAM: ${{ secrets.PARAMOUNT_XTREAM }}   # provider login for the Paramount+ event names
+          PEACOCK_XTREAM: ${{ secrets.PEACOCK_XTREAM }}       # provider login for the Peacock event names (optional)
         run: python merge_epg.py
 
       # Pluto TV playlists: Pluto's stream links last a day, so they're made fresh every run
