@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-20T20:01+00:00",
+  "generated_at": "2026-12-20T23:30+00:00",
   "channels": 2034,
   "with_listings_now_or_soon": 2033,
-  "with_a_day_of_listings_left": 1409,
-  "listings_end_for_most_channels": "2026-12-22T00:36+00:00",
+  "with_a_day_of_listings_left": 1350,
+  "listings_end_for_most_channels": "2026-12-22T00:39+00:00",
   "carried_from_previous_guide": [
     "AMERICAN DAD 24/7",
     "AMERICAN PIE 24/7",
@@ -346,8 +346,8 @@
   "sources": {
     "https://vcicio.github.io/US-EPG/merged_epg.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 20 Dec 2026 18:17:10 GMT",
-      "listings_in_file": 418576
+      "last_modified": "Sun, 20 Dec 2026 22:44:14 GMT",
+      "listings_in_file": 394779
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz": {
       "ok": true,
@@ -392,12 +392,12 @@
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Roku/all.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 68743
+      "listings_in_file": 68848
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 9437
+      "listings_in_file": 9486
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/us.xml.gz": {
       "ok": true,
