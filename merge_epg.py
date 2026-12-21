@@ -131,9 +131,7 @@ SHIFTED_IDS = {
 }
 # Channels to look for in every source (by display name, all the words): any found are listed in guide-status.json
 # ("found"), so their ids can be added to target_ids.txt. Empty when there's nothing to look for.
-LOOK_FOR = [["NESN"], ["MAV"], ["FIGHT", "NETWORK"], ["RACING", "TV"], ["RDS"], ["SKY", "ACTION"], ["SKYSP", "ACTION"],
-            ["SKY", "ARENA"], ["SKYSP", "ARENA"], ["BEIN", "ESPA"], ["BEIN", "SPORTS"], ["UFC"], ["NLSE"], ["ELEVEN"],
-            ["NBC", "SPORTS", "CALIFORNIA"], ["CHSN"], ["CHICAGO", "SPORTS"], ["WWE"], ["MSG"], ["TVA", "SPORTS"]]   # SPORTS 2 (OMNI)
+LOOK_FOR = []
 FOUND = {}
 # Some IPTV apps stop reading a guide after roughly 40 MB, so the playlist's own channels go first in the file and
 # the free (FAST) channels after them, with their listings kept to the next 36 hours and no cast lists.

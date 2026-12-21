@@ -522,3 +522,12 @@ plex.tv.Tennis.Channel.2.plex
 plex.tv.The.Design.Network.plex
 plex.tv.Yahoo.Finance.plex
 NHL-UtahMammoth.us
+# SPORTS 2 (OMNI)
+ACC.Network.us
+Fight.Network.us2
+RDS2.HD.ca2
+Racing.TV.HD.uk
+Réseau.des.Sports.(RDS).HD.ca2
+SkySp.ActionHD.uk
+The.Fight.Network.HD.ca2
+beIN.Sports.En.Español.HD.us2
