@@ -1,257 +1,9 @@
 {
-  "found": {
-    "1d720f86119e6cb8d2a8eae051242554": [
-      "NESN Nation"
-    ],
-    "5351309f4abd6b51d983c92e37f8aeb4": [
-      "UFC"
-    ],
-    "677d9adfa9a51b0008497fa0": [
-      "UFC"
-    ],
-    "6a1610bebdf296985fd95603-5ef4e1b40d9ad000423c4430": [
-      "Maverick Black Cinema"
-    ],
-    "6a1610bebdf296985fd95603-60a53634126de9002e694bc4": [
-      "beIN SPORTS XTRA"
-    ],
-    "6a1610bebdf296985fd95603-63b5df3f27159bc9de3062aa": [
-      "MSG SportsZone"
-    ],
-    "6a1610bebdf296985fd95603-64a8903d273b89c4e7396553": [
-      "beIN Sports Xtra en Espa\u00f1ol"
-    ],
-    "6a1610bebdf296985fd95603-66ccac69fdf9cd3a568ef135": [
-      "UFC"
-    ],
-    "6a1610bebdf296985fd95603-6759a32270e41582b1b7a236": [
-      "NESN NATION"
-    ],
-    "6a1610bebdf296985fd95603-68b9f334fc12601028c5651e": [
-      "World Billiards TV"
-    ],
-    "6a1610bebdf296985fd95603-69bda77eccad88fe7741f67c": [
-      "CW Presents WWE NXT"
-    ],
-    "6a30478d0be0264f4a4e227c": [
-      "CW Presents WWE NXT"
-    ],
-    "834e2a09799752b3be7ecaab726b7242": [
-      "Maverick Black Cinema"
-    ],
-    "8a55c26c63bdd14653c2b02230b4ac64": [
-      "MSG SportsZone"
-    ],
-    "CHSN.Chicago.Sports.Network.us2": [
-      "CHSN Chicago Sports Network"
-    ],
-    "CHSN.Plus.us2": [
-      "CHSN Plus"
-    ],
-    "Fight.Network.us2": [
-      "Fight Network"
-    ],
-    "KWWE-LD.us_locals1": [
-      "KWWE-LD"
-    ],
-    "MILB-DelmarvaShorebirds.us": [
-      "MILB - Delmarva Shorebirds"
-    ],
-    "MILB-MemphisRedbirds.us": [
-      "MILB - Memphis Redbirds"
-    ],
-    "MILB-OzarksSpringbirds.us": [
-      "MILB - Ozarks Springbirds"
-    ],
-    "MILB-WilsonWarbirds.us": [
-      "MILB - Wilson Warbirds"
-    ],
-    "MMA-UFC.us": [
-      "UFC - Ultimate Fighting Championship"
-    ],
-    "MSG.(Alt..feed).-.MSG2.OVERFLOW.us2": [
-      "MSG (Alt. feed) - MSG2 OVERFLOW"
-    ],
-    "MSG.National.us2": [
-      "MSG National"
-    ],
-    "MSG.Plus.(Zone.2).us2": [
-      "MSG Plus (Zone 2)"
-    ],
-    "MSG.Plus.-.Syracuse.us2": [
-      "MSG Plus - Syracuse"
-    ],
-    "MSG.Plus.us2": [
-      "MSG Plus"
-    ],
-    "MSG.SportsZone.us2": [
-      "MSG SportsZone"
-    ],
-    "MSG.Sportsnet.2.HD.us2": [
-      "MSG Sportsnet 2 HD"
-    ],
-    "MSG.Sportsnet.2.Zone.1.us2": [
-      "MSG Sportsnet 2 Zone 1"
-    ],
-    "MSG.Sportsnet.Zone.1.HD.us2": [
-      "MSG Sportsnet Zone 1 HD"
-    ],
-    "MSG.Sportsnet.Zone.3.(MSG.WNY).us2": [
-      "MSG Sportsnet Zone 3 (MSG WNY)"
-    ],
-    "MSG.Zone.1.us2": [
-      "MSG Zone 1"
-    ],
-    "MSG.Zone.3.HD.us2": [
-      "MSG Zone 3 HD"
-    ],
-    "MSG2.HD.us2": [
-      "MSG2 HD"
-    ],
-    "NBA-DallasMavericks.us": [
-      "NBA - Dallas Mavericks"
-    ],
-    "NBA-WashingtonWizards.us": [
-      "NBA - Washington Wizards"
-    ],
-    "NBC.Sports.California.Outer.Market.us2": [
-      "NBC Sports California Outer Market"
-    ],
-    "NBC.Sports.California.Plus.3.us2": [
-      "NBC Sports California Plus 3"
-    ],
-    "NBC.Sports.California.Plus.us2": [
-      "NBC Sports California Plus"
-    ],
-    "NBC.Sports.California.SAT.us2": [
-      "NBC Sports California HD"
-    ],
-    "NESN+.New.England.Sports.Network.Plus.us2": [
-      "NESN+ New England Sports Network Plus"
-    ],
-    "RDS2.HD.ca2": [
-      "RDS2 HD"
-    ],
-    "RDS2.ca2": [
-      "RDS2"
-    ],
-    "Racing.TV.HD.uk": [
-      "Racing TV HD"
-    ],
-    "Racing.TV.uk": [
-      "Racing TV"
-    ],
-    "R\u00e9seau.des.Sports.(RDS).HD.ca2": [
-      "R\u00e9seau des Sports (RDS) HD"
-    ],
-    "R\u00e9seau.des.Sports.(RDS).ca2": [
-      "R\u00e9seau des Sports (RDS)"
-    ],
-    "Sky.Action.HD.uk": [
-      "Sky Action HD"
-    ],
-    "Sky.Action.uk": [
-      "Sky Action"
-    ],
-    "SkySp.Action.uk": [
-      "SkySp Action"
-    ],
-    "SkySp.ActionHD.uk": [
-      "SkySp ActionHD"
-    ],
-    "Stingray.Swinging.Standards.ca2": [
-      "Stingray Swinging Standards"
-    ],
-    "TVA.Sports.2.HD.ca2": [
-      "TVA Sports 2 HD"
-    ],
-    "TVA.Sports.3.HD.ca2": [
-      "TVA Sports 3 HD"
-    ],
-    "TVA.Sports.HD.ca2": [
-      "TVA Sports HD"
-    ],
-    "The.Fight.Network.HD.ca2": [
-      "The Fight Network HD"
-    ],
-    "The.Fight.Network.ca2": [
-      "The Fight Network"
-    ],
-    "US2700004DX": [
-      "beIN Sports XTRA \u00f1"
-    ],
-    "US2900017P2": [
-      "UFC"
-    ],
-    "US300062TG": [
-      "NESN Nation"
-    ],
-    "US700005ID": [
-      "WWE Superstar Central"
-    ],
-    "USAJ3000007MT": [
-      "Maverick Black Cinema"
-    ],
-    "USAJ4300001Q7": [
-      "beIN SPORTS XTRA"
-    ],
-    "USBD300021B8": [
-      "MSG SportsZone"
-    ],
-    "WMAV-DT.us_locals1": [
-      "WMAV-DT"
-    ],
-    "WWE.Network.us2": [
-      "WWE Network"
-    ],
-    "WWEO-LD.us_locals1": [
-      "WWEO-LD"
-    ],
-    "ac0caef9123a35df3b884b139340a597": [
-      "CW Presents WWE NXT"
-    ],
-    "beIN.Sports.En.Espa\u00f1ol.HD.us2": [
-      "beIN Sports En Espa\u00f1ol HD"
-    ],
-    "beIN.Sports.HD.(Canada).ca2": [
-      "beIN Sports HD (Canada)"
-    ],
-    "beIN.Sports.USA.HD.us2": [
-      "beIN Sports USA HD"
-    ],
-    "plex.tv.CW.Presents.WWE.NXT.plex": [
-      "CW Presents WWE NXT"
-    ],
-    "plex.tv.Fight.Network.plex": [
-      "Fight Network"
-    ],
-    "plex.tv.MSG.SportsZone.plex": [
-      "MSG SportsZone"
-    ],
-    "plex.tv.Maverick.Black.Cinema.plex": [
-      "Maverick Black Cinema"
-    ],
-    "plex.tv.NESN.NATION.plex": [
-      "NESN NATION"
-    ],
-    "plex.tv.UFC.plex": [
-      "UFC"
-    ],
-    "plex.tv.World.Billiards.TV.plex": [
-      "World Billiards TV"
-    ],
-    "plex.tv.beIN.SPORTS.XTRA.plex": [
-      "beIN SPORTS XTRA"
-    ],
-    "plex.tv.beIN.Sports.Xtra.en.Espa\u00f1ol.plex": [
-      "beIN Sports Xtra en Espa\u00f1ol"
-    ]
-  },
-  "generated_at": "2026-12-21T16:44+00:00",
-  "channels": 2034,
-  "with_listings_now_or_soon": 1958,
-  "with_a_day_of_listings_left": 1471,
-  "listings_end_for_most_channels": "2026-12-23T00:33+00:00",
+  "generated_at": "2026-12-21T16:51+00:00",
+  "channels": 2041,
+  "with_listings_now_or_soon": 1966,
+  "with_a_day_of_listings_left": 1478,
+  "listings_end_for_most_channels": "2026-12-23T00:34+00:00",
   "carried_from_previous_guide": [
     "6a1610bebdf296985fd95603-5eea605474085f0040ddc76d",
     "6a1610bebdf296985fd95603-5eea71d65252710041e0ccbc",
@@ -315,6 +67,7 @@
     "6a1610bebdf296985fd95603-65f0da6f046e6131ecc31841",
     "6a1610bebdf296985fd95603-65f0e049046e6131ecc31847",
     "6a1610bebdf296985fd95603-6642a07d0e0ec7b4ce5eb294",
+    "6a1610bebdf296985fd95603-6699937717c9985deeb74e39",
     "6a1610bebdf296985fd95603-66a2e7fe94b6a49cb5054d7b",
     "6a1610bebdf296985fd95603-66bfb17c144c201b8b61c10d",
     "6a1610bebdf296985fd95603-66ce3cf459062698a13c39df",
@@ -742,7 +495,6 @@
     "6a1610bebdf296985fd95603-687ffd8e015fe7e375a1a0a6",
     "6a1610bebdf296985fd95603-693cbba358076a970420f597",
     "6a1610bebdf296985fd95603-69791422623bdf0fc9bc3ea6",
-    "6a1610bebdf296985fd95603-69a516217c245b3390e8a4d2",
     "6a1610bebdf296985fd95603-69b845bb8b510f5b7fff04b2",
     "6a1610bebdf296985fd95603-69bb1f002028859eafc637e1",
     "6a1610bebdf296985fd95603-69d57d295a891b1ff36c0c5c",
@@ -761,7 +513,7 @@
   "sources": {
     "https://vcicio.github.io/US-EPG/merged_epg.xml.gz": {
       "ok": true,
-      "last_modified": "Mon, 21 Dec 2026 16:38:09 GMT",
+      "last_modified": "Mon, 21 Dec 2026 16:38:10 GMT",
       "listings_in_file": 446392
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz": {
