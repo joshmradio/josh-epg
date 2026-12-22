@@ -531,3 +531,9 @@ Réseau.des.Sports.(RDS).HD.ca2
 SkySp.ActionHD.uk
 The.Fight.Network.HD.ca2
 beIN.Sports.En.Español.HD.us2
+# SPORTS 2 (KSTV)
+6a1610bebdf296985fd95603-60a53634126de9002e694bc4
+Eurosport.1.E.ch
+GOL.TV.us2
+LFCTV.HD.uk
+TNT.Sports.Box.Office.uk
