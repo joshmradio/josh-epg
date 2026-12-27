@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-27T18:51+00:00",
+  "generated_at": "2026-12-27T23:49+00:00",
   "channels": 2041,
   "with_listings_now_or_soon": 2040,
-  "with_a_day_of_listings_left": 1444,
-  "listings_end_for_most_channels": "2026-12-29T00:33+00:00",
+  "with_a_day_of_listings_left": 1359,
+  "listings_end_for_most_channels": "2026-12-29T00:38+00:00",
   "carried_from_previous_guide": [
     "AMERICAN DAD 24/7",
     "AMERICAN PIE 24/7",
@@ -346,58 +346,58 @@
   "sources": {
     "https://vcicio.github.io/US-EPG/merged_epg.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 27 Dec 2026 14:28:15 GMT",
-      "listings_in_file": 447862
+      "last_modified": "Sun, 27 Dec 2026 23:30:28 GMT",
+      "listings_in_file": 391150
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 27 Dec 2026 17:40:06 GMT",
-      "listings_in_file": 82441
+      "last_modified": "Sun, 27 Dec 2026 23:38:43 GMT",
+      "listings_in_file": 82722
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 27 Dec 2026 17:40:14 GMT",
-      "listings_in_file": 565936
+      "last_modified": "Sun, 27 Dec 2026 23:38:50 GMT",
+      "listings_in_file": 570350
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US_SPORTS1.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 27 Dec 2026 17:40:14 GMT",
+      "last_modified": "Sun, 27 Dec 2026 23:38:52 GMT",
       "listings_in_file": 86691
     },
     "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 27 Dec 2026 17:40:05 GMT",
-      "listings_in_file": 41153
+      "last_modified": "Sun, 27 Dec 2026 23:38:42 GMT",
+      "listings_in_file": 41744
     },
     "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 27 Dec 2026 17:39:51 GMT",
+      "last_modified": "Sun, 27 Dec 2026 23:38:28 GMT",
       "listings_in_file": 67910
     },
     "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 27 Dec 2026 17:39:51 GMT",
-      "listings_in_file": 82707
+      "last_modified": "Sun, 27 Dec 2026 23:38:29 GMT",
+      "listings_in_file": 83860
     },
     "https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 27 Dec 2026 17:40:01 GMT",
+      "last_modified": "Sun, 27 Dec 2026 23:38:38 GMT",
       "listings_in_file": 78041
     },
     "https://epgshare01.online/epgshare01/epg_ripper_FANDUEL1.xml.gz": {
       "ok": true,
-      "last_modified": "Sun, 27 Dec 2026 17:39:54 GMT",
+      "last_modified": "Sun, 27 Dec 2026 23:38:31 GMT",
       "listings_in_file": 4066
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Roku/all.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 69373
+      "listings_in_file": 69423
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 9483
+      "listings_in_file": 9536
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/us.xml.gz": {
       "ok": true,
