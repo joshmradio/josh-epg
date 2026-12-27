@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-27T19:51:19.950720+00:00",
-  "source_updated_at": "2026-12-27T19:50:34.667Z",
-  "channels": 2392,
-  "channels_with_current_or_future_listings": 2170,
-  "programmes": 149294,
+  "generated_at": "2026-12-27T23:58:48.183559+00:00",
+  "source_updated_at": "2026-12-27T23:58:03.750Z",
+  "channels": 2381,
+  "channels_with_current_or_future_listings": 2055,
+  "programmes": 170358,
   "latest_programme_end": "2027-01-04T04:50:00+00:00",
   "local_streams_with_current_or_future_listings": 959,
   "note": "Only available source listings are included. Blank channels have no reliable listings."
