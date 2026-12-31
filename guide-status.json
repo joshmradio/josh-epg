@@ -1,10 +1,38 @@
 {
-  "generated_at": "2026-12-30T19:28+00:00",
+  "generated_at": "2026-12-31T01:01+00:00",
   "channels": 2041,
-  "with_listings_now_or_soon": 2040,
-  "with_a_day_of_listings_left": 1424,
-  "listings_end_for_most_channels": "2027-01-01T00:39+00:00",
+  "with_listings_now_or_soon": 2012,
+  "with_a_day_of_listings_left": 962,
+  "listings_end_for_most_channels": "2027-01-01T00:44+00:00",
   "carried_from_previous_guide": [
+    "6a1610bebdf296985fd95603-5eea71d65252710041e0ccbc",
+    "6a1610bebdf296985fd95603-616df1be2cf008a748c8cb53",
+    "6a1610bebdf296985fd95603-61aa9e73784a2161d3caf7f9",
+    "6a1610bebdf296985fd95603-61aa9f50784a2161d3caf7fb",
+    "6a1610bebdf296985fd95603-61aaa014784a2161d3caf7fd",
+    "6a1610bebdf296985fd95603-61aaa0cc784a2161d3caf7ff",
+    "6a1610bebdf296985fd95603-61aaa17a784a2161d3caf801",
+    "6a1610bebdf296985fd95603-621671d05abdd3d5556a1baf",
+    "6a1610bebdf296985fd95603-621674502c2627c068e73ada",
+    "6a1610bebdf296985fd95603-62ba4aaff663580a7238f327",
+    "6a1610bebdf296985fd95603-62ee6eae271f393d2d9f7096",
+    "6a1610bebdf296985fd95603-62ee72cc271f393d2d9f7098",
+    "6a1610bebdf296985fd95603-62ee74af52f7d73061eec491",
+    "6a1610bebdf296985fd95603-62ee76b5271f393d2d9f709a",
+    "6a1610bebdf296985fd95603-62ee784852f7d73061eec493",
+    "6a1610bebdf296985fd95603-62ee7992271f393d2d9f709c",
+    "6a1610bebdf296985fd95603-62ee7ae2271f393d2d9f709e",
+    "6a1610bebdf296985fd95603-62efba6588a16bb7d6b6fb58",
+    "6a1610bebdf296985fd95603-62efbb8652f7d73061eec498",
+    "6a1610bebdf296985fd95603-62f11395586633e88e3a3274",
+    "6a1610bebdf296985fd95603-62f13eeded056a1db9ef3d54",
+    "6a1610bebdf296985fd95603-62f15810a3ffe928ef806c75",
+    "6a1610bebdf296985fd95603-62fbf197c67d52bddf74cc87",
+    "6a1610bebdf296985fd95603-66a2d1390b91165254efdb3e",
+    "6a1610bebdf296985fd95603-66a2e7fe94b6a49cb5054d7b",
+    "6a1610bebdf296985fd95603-6a2c3fd5699622bf0f7a8185",
+    "6a1610bebdf296985fd95603-6ae282fe73700d3e4f499bf3",
+    "6a1610bebdf296985fd95603-6ae2870f8b2d1b54c8679f87",
     "AMERICAN DAD 24/7",
     "AMERICAN PIE 24/7",
     "ANIMANIACS 24/7",
@@ -341,68 +369,96 @@
     "WHOSE LINE IS IT ANYWAY 24/7"
   ],
   "blank_now": [
-    "Fox.Sports.4K.us2"
+    "Fox.Sports.4K.us2",
+    "6a1610bebdf296985fd95603-5eea71d65252710041e0ccbc",
+    "6a1610bebdf296985fd95603-616df1be2cf008a748c8cb53",
+    "6a1610bebdf296985fd95603-61aa9e73784a2161d3caf7f9",
+    "6a1610bebdf296985fd95603-61aa9f50784a2161d3caf7fb",
+    "6a1610bebdf296985fd95603-61aaa014784a2161d3caf7fd",
+    "6a1610bebdf296985fd95603-61aaa0cc784a2161d3caf7ff",
+    "6a1610bebdf296985fd95603-61aaa17a784a2161d3caf801",
+    "6a1610bebdf296985fd95603-621671d05abdd3d5556a1baf",
+    "6a1610bebdf296985fd95603-621674502c2627c068e73ada",
+    "6a1610bebdf296985fd95603-62ba4aaff663580a7238f327",
+    "6a1610bebdf296985fd95603-62ee6eae271f393d2d9f7096",
+    "6a1610bebdf296985fd95603-62ee72cc271f393d2d9f7098",
+    "6a1610bebdf296985fd95603-62ee74af52f7d73061eec491",
+    "6a1610bebdf296985fd95603-62ee76b5271f393d2d9f709a",
+    "6a1610bebdf296985fd95603-62ee784852f7d73061eec493",
+    "6a1610bebdf296985fd95603-62ee7992271f393d2d9f709c",
+    "6a1610bebdf296985fd95603-62ee7ae2271f393d2d9f709e",
+    "6a1610bebdf296985fd95603-62efba6588a16bb7d6b6fb58",
+    "6a1610bebdf296985fd95603-62efbb8652f7d73061eec498",
+    "6a1610bebdf296985fd95603-62f11395586633e88e3a3274",
+    "6a1610bebdf296985fd95603-62f13eeded056a1db9ef3d54",
+    "6a1610bebdf296985fd95603-62f15810a3ffe928ef806c75",
+    "6a1610bebdf296985fd95603-62fbf197c67d52bddf74cc87",
+    "6a1610bebdf296985fd95603-66a2d1390b91165254efdb3e",
+    "6a1610bebdf296985fd95603-66a2e7fe94b6a49cb5054d7b",
+    "6a1610bebdf296985fd95603-6a2c3fd5699622bf0f7a8185",
+    "6a1610bebdf296985fd95603-6ae282fe73700d3e4f499bf3",
+    "6a1610bebdf296985fd95603-6ae2870f8b2d1b54c8679f87"
   ],
   "sources": {
     "https://vcicio.github.io/US-EPG/merged_epg.xml.gz": {
       "ok": true,
-      "last_modified": "Wed, 30 Dec 2026 07:42:07 GMT",
-      "listings_in_file": 496955
+      "last_modified": "Thu, 31 Dec 2026 00:56:32 GMT",
+      "listings_in_file": 510360
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz": {
       "ok": true,
-      "last_modified": "Wed, 30 Dec 2026 17:40:34 GMT",
-      "listings_in_file": 82585
+      "last_modified": "Wed, 30 Dec 2026 23:39:33 GMT",
+      "listings_in_file": 82411
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz": {
       "ok": true,
-      "last_modified": "Wed, 30 Dec 2026 17:40:41 GMT",
+      "last_modified": "Wed, 30 Dec 2026 23:39:40 GMT",
       "listings_in_file": 557925
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US_SPORTS1.xml.gz": {
       "ok": true,
-      "last_modified": "Wed, 30 Dec 2026 17:40:41 GMT",
+      "last_modified": "Wed, 30 Dec 2026 23:39:41 GMT",
       "listings_in_file": 84059
     },
     "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz": {
       "ok": true,
-      "last_modified": "Wed, 30 Dec 2026 17:40:33 GMT",
-      "listings_in_file": 41691
+      "last_modified": "Wed, 30 Dec 2026 23:39:32 GMT",
+      "listings_in_file": 41368
     },
     "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz": {
       "ok": true,
-      "last_modified": "Wed, 30 Dec 2026 17:40:18 GMT",
+      "last_modified": "Wed, 30 Dec 2026 23:39:15 GMT",
       "listings_in_file": 67337
     },
     "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz": {
       "ok": true,
-      "last_modified": "Wed, 30 Dec 2026 17:40:19 GMT",
-      "listings_in_file": 83087
+      "last_modified": "Wed, 30 Dec 2026 23:39:16 GMT",
+      "listings_in_file": 82434
     },
     "https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz": {
       "ok": true,
-      "last_modified": "Wed, 30 Dec 2026 17:40:29 GMT",
+      "last_modified": "Wed, 30 Dec 2026 23:39:27 GMT",
       "listings_in_file": 77442
     },
     "https://epgshare01.online/epgshare01/epg_ripper_FANDUEL1.xml.gz": {
       "ok": true,
-      "last_modified": "Wed, 30 Dec 2026 17:40:22 GMT",
+      "last_modified": "Wed, 30 Dec 2026 23:39:19 GMT",
       "listings_in_file": 3586
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Roku/all.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 69077
+      "listings_in_file": 68932
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 9636
+      "listings_in_file": 9617
     },
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/us.xml.gz": {
       "ok": true,
       "last_modified": "",
-      "listings_in_file": 32727
+      "listings_in_file": 16440
     }
   }
 }
