@@ -8,6 +8,7 @@ on:
       - "merge_epg.py"
       - "target_ids.txt"
       - "peacock-events-seed.txt"
+      - "dctv-events-seed.txt"
       - ".github/workflows/update-epg.yml"
   schedule:
     - cron: "17 */2 * * *"     # every 2 hours (Pluto TV only publishes about a day ahead)
