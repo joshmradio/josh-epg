@@ -1,9 +1,9 @@
 {
-  "generated_at": "2027-01-02T06:03+00:00",
-  "channels": 2038,
-  "with_listings_now_or_soon": 1988,
-  "with_a_day_of_listings_left": 932,
-  "listings_end_for_most_channels": "2027-01-03T00:50+00:00",
+  "generated_at": "2027-01-02T06:35+00:00",
+  "channels": 2638,
+  "with_listings_now_or_soon": 2587,
+  "with_a_day_of_listings_left": 1534,
+  "listings_end_for_most_channels": "2027-01-05T06:00+00:00",
   "carried_from_previous_guide": [
     "5e82bb378601b80007b4bd78",
     "6049295e7dcef800073c2499",
@@ -45,6 +45,7 @@
     "6a1610bebdf296985fd95603-6685a97b59703916799193a5",
     "6a1610bebdf296985fd95603-66a2d1390b91165254efdb3e",
     "6a1610bebdf296985fd95603-66bfb17c144c201b8b61c10d",
+    "6a1610bebdf296985fd95603-67a147a7114554261db9e45d",
     "6a1610bebdf296985fd95603-680adc83ea62ac6a05a626e6",
     "6a1610bebdf296985fd95603-68161fa001a9a5584ff27e96",
     "6a1610bebdf296985fd95603-681620c4a11533c312abacbe",
@@ -431,6 +432,7 @@
     "6a1610bebdf296985fd95603-6685a97b59703916799193a5",
     "6a1610bebdf296985fd95603-66a2d1390b91165254efdb3e",
     "6a1610bebdf296985fd95603-66bfb17c144c201b8b61c10d",
+    "6a1610bebdf296985fd95603-67a147a7114554261db9e45d",
     "6a1610bebdf296985fd95603-680adc83ea62ac6a05a626e6",
     "6a1610bebdf296985fd95603-68161fa001a9a5584ff27e96",
     "6a1610bebdf296985fd95603-681620c4a11533c312abacbe",
@@ -444,7 +446,7 @@
   "sources": {
     "https://vcicio.github.io/US-EPG/merged_epg.xml.gz": {
       "ok": true,
-      "last_modified": "Fri, 01 Jan 2027 20:58:58 GMT",
+      "last_modified": "Fri, 01 Jan 2027 20:59:34 GMT",
       "listings_in_file": 397677
     },
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz": {
