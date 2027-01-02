@@ -11,7 +11,7 @@ on:
       - "dctv-events-seed.txt"
       - ".github/workflows/update-epg.yml"
   schedule:
-    - cron: "17 */2 * * *"     # every 2 hours (Pluto TV only publishes about a day ahead)
+    - cron: "17 * * * *"     # every hour, so live games come off the guide when they end
 
 permissions:
   contents: write

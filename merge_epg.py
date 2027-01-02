@@ -477,7 +477,8 @@ def espn_games(day):
                 teams.append({team_key(t.get(k)) for k in ("displayName", "shortDisplayName", "name", "location",
                                                            "abbreviation", "nickname") if t.get(k)})
             if len(teams) == 2:
-                games.append((start, teams, lg))
+                st = (((e.get("status") or {}).get("type")) or {}).get("state", "")
+                games.append((start, teams, lg, st))
         return games
     with ThreadPoolExecutor(6) as pool:
         out = [g for lst in pool.map(one, ESPN_LEAGUES) for g in lst]
@@ -727,14 +728,20 @@ def real_game(title, listed, now):
     eastern = eastern_tz(); ref = listed or now
     day = datetime.fromtimestamp(ref, eastern).date(); best = None
     for d in (day, day - timedelta(days=1), day + timedelta(days=1)):
-        for start, (x, y), lg in espn_games(d):
+        for start, (x, y), lg, *st in espn_games(d):
             if (hit(m[0], x) and hit(m[1], y)) or (hit(m[0], y) and hit(m[1], x)):
                 diff = abs(start - ref)
                 if diff <= 8 * 3600 and (best is None or diff < best[0]):
-                    best = (diff, start, lg)
+                    best = (diff, start, lg, (st or [""])[0])
     if not best:
         return None
-    return best[1], best[1] + int(GAME_HOURS.get(best[2].split("/")[0], 3) * 3600)
+    start, stop, state = best[1], best[1] + int(GAME_HOURS.get(best[2].split("/")[0], 3) * 3600), best[3]
+    # the game's own status: still going past its usual length → keep it on; over → take it off now
+    if state == "in" and stop < now + 45 * 60:
+        stop = int(now + 75 * 60)
+    elif state == "post" and start < now:
+        stop = min(stop, int(now))
+    return start, stop
 
 
 def dctv_events(names, now):
