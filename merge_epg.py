@@ -177,6 +177,13 @@ PARAMOUNT_EVENT_H = 3
 PEACOCK_COUNT = 100
 PEACOCK_IDS = [f"PEACOCK {i:02d}" for i in range(1, PEACOCK_COUNT + 1)]
 PEACOCK_SEED = "peacock-events-seed.txt"
+# ESPN+ event channels ("ESPN+ 001" … "ESPN+ 600" in the playlist; the ids are those names), named by the provider
+# like the others, e.g. "US - ESPN+ 033 : FOOTBALL – EAGLES @ COWBOYS JAN 1 – 2:01 PM ET / 7:01 PM UK". The login is
+# the repository secret ESPNPLUS_XTREAM ("server username password", or just "username password" for the usual
+# server); without it, espnplus-events-seed.txt (the names from the last playlist) is used.
+ESPNPLUS_COUNT = 600
+ESPNPLUS_IDS = [f"ESPN+ {i:03d}" for i in range(1, ESPNPLUS_COUNT + 1)]
+ESPNPLUS_SEED = "espnplus-events-seed.txt"
 TRIES = 4
 RETRY_WAIT_S = 120
 KEEP_ENDED_H = 6          # listings carried over from the previous guide: keep those that ended less than this ago
@@ -403,6 +410,7 @@ def event_name_re(word):
 
 PARAMOUNT_NAME = event_name_re("PARAMOUNT")
 PEACOCK_NAME = event_name_re("PEACOCK")
+ESPNPLUS_NAME = event_name_re("ESPN")
 EVENT_WHEN = re.compile(r"(?:\b([A-Z]{3})\s+(\d{1,2})\s*[–-]\s*)?\b(\d{1,2}):(\d{2})\s*([AP]M)\s*ET\b", re.I)
 PARAMOUNT_WHEN = EVENT_WHEN
 MONTHS = {m: i for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
@@ -596,7 +604,7 @@ def paramount_events(names, now):
     return event_channel_events(names, now, PARAMOUNT_NAME, PARAMOUNT_EVENT_H)
 
 
-DEFAULT_XTREAM_SERVER = {"PEACOCK_XTREAM": "http://ernstan.online"}   # used when the secret is just "username password"
+DEFAULT_XTREAM_SERVER = {"PEACOCK_XTREAM": "http://ernstan.online", "ESPNPLUS_XTREAM": "http://kleanlink.xyz:80"}   # used when the secret is just "username password"
 
 
 def parse_xtream_login(raw, default_server=None):
@@ -691,6 +699,26 @@ def peacock_channel_names():
         log(f"Peacock: using the {len(seed)} names in {PEACOCK_SEED}")
         names = seed
     return names
+
+
+def espnplus_channel_names():
+    names = provider_channel_names("ESPN+", ["ESPNPLUS_XTREAM"], "ESPN PLUS")
+    if not names:
+        try:
+            names = [l.strip() for l in open(ESPNPLUS_SEED, encoding="utf-8") if l.strip()]
+            log(f"ESPN+: using the {len(names)} names in {ESPNPLUS_SEED}")
+        except OSError:
+            names = []
+    return names
+
+
+def espnplus_listings(now, xt):
+    """{channel id: [programme, …]} for the ESPN+ event channels, or {} if no names could be read."""
+    names = espnplus_channel_names()
+    if not names:
+        return {}
+    return event_channel_listings(ESPNPLUS_IDS, event_channel_events(names, now, ESPNPLUS_NAME, PARAMOUNT_EVENT_H),
+                                  now, xt, PARAMOUNT_EVENT_H)
 
 
 def event_channel_listings(ids, events, now, xt, event_h):
@@ -1016,15 +1044,16 @@ def main():
         target_ids.add(cid)
     paramount = paramount_listings(now, xt)
     paramount.update(peacock_listings(now, xt))
+    paramount.update(espnplus_listings(now, xt))
     # Event channels the provider couldn't fill this time: keep what the previous guide had, or show their names
-    for cid in PARAMOUNT_IDS + PEACOCK_IDS:
+    for cid in PARAMOUNT_IDS + PEACOCK_IDS + ESPNPLUS_IDS:
         if cid in paramount or coverage(programmes, [cid], now):
             continue
         lst = []
         for t in range(first, int(now) + FILLER_DAYS * 86400, block):
             p = ET.Element("programme", {"channel": cid, "start": xt(t), "stop": xt(t + block)})
             ET.SubElement(p, "title").text = cid
-            ET.SubElement(p, "desc").text = ("Peacock" if cid.startswith("PEACOCK") else "Paramount+") + " events."
+            ET.SubElement(p, "desc").text = ("Peacock" if cid.startswith("PEACOCK") else "ESPN+" if cid.startswith("ESPN+") else "Paramount+") + " events."
             ET.SubElement(p, "category").text = "Sports"
             lst.append(p)
         paramount[cid] = lst
