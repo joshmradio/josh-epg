@@ -434,7 +434,9 @@ def eastern_tz():
 # Real schedules used to date "TEAM VS TEAM" events that the provider lists without a date (ESPN's public scoreboards,
 # one ET day per request).
 ESPN_LEAGUES = ["football/nfl", "basketball/nba", "hockey/nhl", "soccer/eng.1", "soccer/eng.fa", "soccer/eng.league_cup",
-                "soccer/uefa.champions", "basketball/mens-college-basketball", "basketball/womens-college-basketball",
+                "soccer/uefa.champions", "soccer/eng.2", "soccer/eng.3", "soccer/eng.4", "soccer/esp.1", "soccer/esp.2",
+                "soccer/ita.1", "soccer/sco.1", "soccer/aus.1", "soccer/usa.1", "hockey/mens-college-hockey",
+                "hockey/womens-college-hockey", "basketball/mens-college-basketball", "basketball/womens-college-basketball",
                 "football/college-football"]
 ESPN_BOARD = "https://site.api.espn.com/apis/site/v2/sports/{}/scoreboard?dates={}&limit=500{}"
 TEAM_ALIASES = {"MU": "MAN UTD", "MUN": "MAN UTD", "GSW": "GS", "SAS": "SA", "NYK": "NY", "UTA": "UTAH", "WAS": "WSH",
@@ -475,7 +477,7 @@ def espn_games(day):
                 teams.append({team_key(t.get(k)) for k in ("displayName", "shortDisplayName", "name", "location",
                                                            "abbreviation", "nickname") if t.get(k)})
             if len(teams) == 2:
-                games.append((start, teams))
+                games.append((start, teams, lg))
         return games
     with ThreadPoolExecutor(6) as pool:
         out = [g for lst in pool.map(one, ESPN_LEAGUES) for g in lst]
@@ -499,7 +501,7 @@ def find_game(teams, hm, lo, hi, games_on):
     best = None
     d = lo
     while d <= hi:
-        for start, (x, y) in games_on(d):
+        for start, (x, y), *_ in games_on(d):
             if (teams[0] in x and teams[1] in y) or (teams[0] in y and teams[1] in x):
                 t = datetime.fromtimestamp(start, eastern)
                 if t.date() != d:
@@ -707,6 +709,34 @@ def peacock_channel_names():
     return names
 
 
+# How long a game is on, by sport (ESPN league path starts with it), for the event channels
+GAME_HOURS = {"football": 3.5, "basketball": 2.25, "hockey": 2.75, "soccer": 2.0}
+
+
+def real_game(title, listed, now):
+    """(start, stop) of the real game this event is, from ESPN's schedules, or None. listed: the provider's time."""
+    from datetime import timedelta
+    t = re.sub(r"^[^:]{2,40}:\s*", "", title or "")                      # "NHL: …", "LALIGA 2: …"
+    t = re.sub(r"\(.*?\)|\bMatchday\s*#?\d+|\bFecha\s*#?\d+|\bEn Espa[ñn]ol\b|#\d+|\bQuarterfinals?\b|\bSemifinals?\b", " ", t, flags=re.I)
+    t = re.sub(r"\s+[AB]$", "", re.sub(r"\s+", " ", t).strip())          # "… Houston Christian A" (two feeds)
+    m = matchup(t)
+    if not m:
+        return None
+    def hit(name, names):
+        return name in names or any(name == n or (len(n) > 3 and (name.endswith(" " + n) or n.endswith(" " + name))) for n in names)
+    eastern = eastern_tz(); ref = listed or now
+    day = datetime.fromtimestamp(ref, eastern).date(); best = None
+    for d in (day, day - timedelta(days=1), day + timedelta(days=1)):
+        for start, (x, y), lg in espn_games(d):
+            if (hit(m[0], x) and hit(m[1], y)) or (hit(m[0], y) and hit(m[1], x)):
+                diff = abs(start - ref)
+                if diff <= 8 * 3600 and (best is None or diff < best[0]):
+                    best = (diff, start, lg)
+    if not best:
+        return None
+    return best[1], best[1] + int(GAME_HOURS.get(best[2].split("/")[0], 3) * 3600)
+
+
 def dctv_events(names, now):
     """{id: (title, start, when)} from names like 'Arsenal v Ipswich Town @ Jan 2 09:50 AM :Peacock Event  03'."""
     eastern = eastern_tz(); today = datetime.fromtimestamp(now, eastern).date(); out = {}
@@ -732,9 +762,14 @@ def dctv_events(names, now):
                         when = w.group(0).strip(" @")
                     except ValueError:
                         start = None
-            if start and start + DCTV_EVENT_H * 3600 < now:
-                title, start, when = "", None, ""          # over: the slot waits for its next event
-            out[f"{pre} {n:02d}"] = (title, start, when)
+            stop = start + DCTV_EVENT_H * 3600 if start else None
+            real = real_game(title, start, now) if title else None
+            if real:
+                start, stop = real
+                when = datetime.fromtimestamp(start, eastern).strftime("%b %-d %-I:%M %p").upper() + " ET (the game's real start)"
+            if start and stop < now:
+                title, start, stop, when = "", None, None, ""    # over: the slot waits for its next event
+            out[f"{pre} {n:02d}"] = (title, start, when, stop)
             break
     return out
 
@@ -751,12 +786,41 @@ def dctv_listings(now, xt):
         except OSError:
             return {}
     ev = dctv_events(names, now)
-    # event_channel_listings numbers its slots 1…; give it each kind's slots in order
+    eastern = eastern_tz()
+    block = FILLER_BLOCK_H * 3600
+    first, end = int(now // block) * block - block, int(now) + FILLER_DAYS * 86400
     out = {}
     for _, _, pre, cnt, label in DCTV_KINDS:
-        ids = [f"{pre} {n:02d}" for n in range(1, cnt + 1)]
-        out.update(event_channel_listings(ids, {k: ev.get(cid, ("", None, "")) for k, cid in enumerate(ids, 1)}, now, xt, DCTV_EVENT_H,
-                                         blank=lambda c, lab=label: f"{lab} {c.rsplit(' ', 1)[1]}: no event listed"))
+        for n in range(1, cnt + 1):
+            cid = f"{pre} {n:02d}"
+            title, start, when, stop = ev.get(cid, ("", None, "", None))
+            lst = []
+            def add(a, b, t, d, live=False):
+                if b <= a:
+                    return
+                p = ET.Element("programme", {"channel": cid, "start": xt(a), "stop": xt(b)})
+                ET.SubElement(p, "title").text = t
+                ET.SubElement(p, "desc").text = d
+                ET.SubElement(p, "category").text = "Sports"
+                if live:
+                    ET.SubElement(p, "live")
+                lst.append(p)
+            # only the game itself is listed, while it's on; around it the slot shows nothing on (the next game in
+            # the description, so you can see what's coming)
+            if start:
+                at = datetime.fromtimestamp(start, eastern).strftime("%-I:%M %p")
+                idle_before = (f"Nothing on yet", f"Next on {label} {n:02d}: {title} at {at} ET.")
+            else:
+                idle_before = (f"Nothing on", f"No event listed on {label} {n:02d} right now.")
+            idle_after = ("Nothing on", f"No event listed on {label} {n:02d} right now.")
+            t = first
+            s0, s1 = (start, min(stop, end)) if start else (end, end)
+            while t < end:
+                if s0 <= t < s1:
+                    add(t, s1, title, f"{title} · {when}", live=True); t = s1; continue
+                e = min(end, (t // block + 1) * block, s0 if t < s0 else end)
+                add(t, e, *(idle_before if t < s0 else idle_after)); t = e
+            out[cid] = lst
     return out
 
 
