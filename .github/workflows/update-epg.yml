@@ -37,7 +37,7 @@ jobs:
         env:
           PARAMOUNT_XTREAM: ${{ secrets.PARAMOUNT_XTREAM }}   # provider login for the Paramount+ event names
           PEACOCK_XTREAM: ${{ secrets.PEACOCK_XTREAM }}       # provider login for the Peacock event names (optional)
-          ESPNPLUS_XTREAM: ${{ secrets.ESPNPLUS_XTREAM }}     # provider login for the ESPN+ event names (optional)
+          DCTV_XTREAM: ${{ secrets.DCTV_XTREAM }}             # provider login for the Peacock Events / ESPN+ / Paramount+ names (optional)
         run: python merge_epg.py
 
       # Pluto TV playlists: Pluto's stream links last a day, so they're made fresh every run

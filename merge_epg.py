@@ -177,13 +177,20 @@ PARAMOUNT_EVENT_H = 3
 PEACOCK_COUNT = 100
 PEACOCK_IDS = [f"PEACOCK {i:02d}" for i in range(1, PEACOCK_COUNT + 1)]
 PEACOCK_SEED = "peacock-events-seed.txt"
-# ESPN+ event channels ("ESPN+ 001" … "ESPN+ 600" in the playlist; the ids are those names), named by the provider
-# like the others, e.g. "US - ESPN+ 033 : FOOTBALL – EAGLES @ COWBOYS JAN 1 – 2:01 PM ET / 7:01 PM UK". The login is
-# the repository secret ESPNPLUS_XTREAM ("server username password", or just "username password" for the usual
-# server); without it, espnplus-events-seed.txt (the names from the last playlist) is used.
-ESPNPLUS_COUNT = 600
-ESPNPLUS_IDS = [f"ESPN+ {i:03d}" for i in range(1, ESPNPLUS_COUNT + 1)]
-ESPNPLUS_SEED = "espnplus-events-seed.txt"
+# The event channels of the doubleclicktv provider (Peacock Events, ESPN+, Paramount+). The playlist gives them the ids
+# "EVT PEACOCK 01", "EVT ESPN+ 01", "EVT PARAMOUNT+ 01" … by slot. The provider renames each slot for its event, e.g.
+# "Arsenal v Ipswich Town @ Jan 2 09:50 AM :Peacock Event  03", so every run reads its current names and lists each
+# event at the time it gives (Eastern time). The login is the repository secret DCTV_XTREAM ("server username
+# password", "username password" for the usual server, or any one channel link); without it, dctv-events-seed.txt
+# (the names from the last playlist) is used.
+DCTV_KINDS = [  # (provider category contains, slot word in the name, id prefix, slots, label)
+    ("peacock", r"Peacock\s*Event", "EVT PEACOCK", 50, "Peacock Event"),
+    ("espn", r"ESPN\+", "EVT ESPN+", 399, "ESPN+"),
+    ("paramount", r"Paramount\s*\+", "EVT PARAMOUNT+", 100, "Paramount+"),
+]
+DCTV_IDS = [f"{pre} {n:02d}" for _, _, pre, cnt, _ in DCTV_KINDS for n in range(1, cnt + 1)]
+DCTV_SEED = "dctv-events-seed.txt"
+DCTV_EVENT_H = 3
 TRIES = 4
 RETRY_WAIT_S = 120
 KEEP_ENDED_H = 6          # listings carried over from the previous guide: keep those that ended less than this ago
@@ -410,7 +417,6 @@ def event_name_re(word):
 
 PARAMOUNT_NAME = event_name_re("PARAMOUNT")
 PEACOCK_NAME = event_name_re("PEACOCK")
-ESPNPLUS_NAME = event_name_re("ESPN")
 EVENT_WHEN = re.compile(r"(?:\b([A-Z]{3})\s+(\d{1,2})\s*[–-]\s*)?\b(\d{1,2}):(\d{2})\s*([AP]M)\s*ET\b", re.I)
 PARAMOUNT_WHEN = EVENT_WHEN
 MONTHS = {m: i for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
@@ -604,7 +610,7 @@ def paramount_events(names, now):
     return event_channel_events(names, now, PARAMOUNT_NAME, PARAMOUNT_EVENT_H)
 
 
-DEFAULT_XTREAM_SERVER = {"PEACOCK_XTREAM": "http://ernstan.online", "ESPNPLUS_XTREAM": "http://kleanlink.xyz:80"}   # used when the secret is just "username password"
+DEFAULT_XTREAM_SERVER = {"PEACOCK_XTREAM": "http://ernstan.online", "DCTV_XTREAM": "http://doubleclicktv.live:80"}   # used when the secret is just "username password"
 
 
 def parse_xtream_login(raw, default_server=None):
@@ -701,34 +707,67 @@ def peacock_channel_names():
     return names
 
 
-def espnplus_channel_names():
-    names = provider_channel_names("ESPN+", ["ESPNPLUS_XTREAM"], "ESPN PLUS")
+def dctv_events(names, now):
+    """{id: (title, start, when)} from names like 'Arsenal v Ipswich Town @ Jan 2 09:50 AM :Peacock Event  03'."""
+    eastern = eastern_tz(); today = datetime.fromtimestamp(now, eastern).date(); out = {}
+    for name in names:
+        for _, word, pre, cnt, _ in DCTV_KINDS:
+            m = re.match(r"^(.*?)\s*:\s*" + word + r"\s+(\d{1,3})\s*$", (name or "").strip(), re.I)
+            if not m:
+                continue
+            n = int(m.group(2))
+            if n > cnt:
+                break
+            body = m.group(1).strip(); title, start, when = body, None, ""
+            w = re.search(r"\s*@\s*([A-Za-z]{3})\s+(\d{1,2})\s+(\d{1,2}):(\d{2})\s*([AP]M)?\s*$", body)
+            if w:
+                title = body[:w.start()].strip()
+                mon, day, hh, mm, ap = w.groups(); hh = int(hh)
+                if ap and hh <= 12: hh = hh % 12 + (12 if ap.upper() == "PM" else 0)
+                mo = MONTHS.get(mon.upper())
+                if mo:
+                    year = today.year + (1 if mo < today.month - 6 else 0) - (1 if mo > today.month + 6 else 0)
+                    try:
+                        start = datetime(year, mo, int(day), hh, int(mm), tzinfo=eastern).timestamp()
+                        when = w.group(0).strip(" @")
+                    except ValueError:
+                        start = None
+            if start and start + DCTV_EVENT_H * 3600 < now:
+                title, start, when = "", None, ""          # over: the slot waits for its next event
+            out[f"{pre} {n:02d}"] = (title, start, when)
+            break
+    return out
+
+
+def dctv_listings(now, xt):
+    """{channel id: [programme, …]} for the doubleclicktv event channels, or {} if no names could be read."""
+    names = []
+    for cat, _, _, _, label in DCTV_KINDS:
+        names += provider_channel_names(label, ["DCTV_XTREAM"], cat) or []
     if not names:
         try:
-            names = [l.strip() for l in open(ESPNPLUS_SEED, encoding="utf-8") if l.strip()]
-            log(f"ESPN+: using the {len(names)} names in {ESPNPLUS_SEED}")
+            names = [l.strip() for l in open(DCTV_SEED, encoding="utf-8") if l.strip()]
+            log(f"Event channels: using the {len(names)} names in {DCTV_SEED}")
         except OSError:
-            names = []
-    return names
+            return {}
+    ev = dctv_events(names, now)
+    # event_channel_listings numbers its slots 1…; give it each kind's slots in order
+    out = {}
+    for _, _, pre, cnt, label in DCTV_KINDS:
+        ids = [f"{pre} {n:02d}" for n in range(1, cnt + 1)]
+        out.update(event_channel_listings(ids, {k: ev.get(cid, ("", None, "")) for k, cid in enumerate(ids, 1)}, now, xt, DCTV_EVENT_H,
+                                         blank=lambda c, lab=label: f"{lab} {c.rsplit(' ', 1)[1]}: no event listed"))
+    return out
 
 
-def espnplus_listings(now, xt):
-    """{channel id: [programme, …]} for the ESPN+ event channels, or {} if no names could be read."""
-    names = espnplus_channel_names()
-    if not names:
-        return {}
-    return event_channel_listings(ESPNPLUS_IDS, event_channel_events(names, now, ESPNPLUS_NAME, PARAMOUNT_EVENT_H),
-                                  now, xt, PARAMOUNT_EVENT_H)
-
-
-def event_channel_listings(ids, events, now, xt, event_h):
+def event_channel_listings(ids, events, now, xt, event_h, blank=None):
     """{channel id: [programme, …]}: each channel's event at its time, titled with the event all around it."""
     block = FILLER_BLOCK_H * 3600
     first, end = int(now // block) * block - block, int(now) + FILLER_DAYS * 86400
     out = {}
     for k, cid in enumerate(ids, 1):
         title, start, when = events.get(k, ("", None, ""))
-        name = title or cid
+        name = title or (blank(cid) if blank else cid)
         desc = (f"{title} · {when} (time as listed by the provider)" if when else title) or "No event listed on this channel."
         stop = start + event_h * 3600 if start else end
         if not start:
@@ -1044,16 +1083,16 @@ def main():
         target_ids.add(cid)
     paramount = paramount_listings(now, xt)
     paramount.update(peacock_listings(now, xt))
-    paramount.update(espnplus_listings(now, xt))
+    paramount.update(dctv_listings(now, xt))
     # Event channels the provider couldn't fill this time: keep what the previous guide had, or show their names
-    for cid in PARAMOUNT_IDS + PEACOCK_IDS + ESPNPLUS_IDS:
+    for cid in PARAMOUNT_IDS + PEACOCK_IDS + DCTV_IDS:
         if cid in paramount or coverage(programmes, [cid], now):
             continue
         lst = []
         for t in range(first, int(now) + FILLER_DAYS * 86400, block):
             p = ET.Element("programme", {"channel": cid, "start": xt(t), "stop": xt(t + block)})
             ET.SubElement(p, "title").text = cid
-            ET.SubElement(p, "desc").text = ("Peacock" if cid.startswith("PEACOCK") else "ESPN+" if cid.startswith("ESPN+") else "Paramount+") + " events."
+            ET.SubElement(p, "desc").text = ("Peacock" if "PEACOCK" in cid else "ESPN+" if "ESPN+" in cid else "Paramount+") + " events."
             ET.SubElement(p, "category").text = "Sports"
             lst.append(p)
         paramount[cid] = lst
